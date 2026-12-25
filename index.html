@@ -78,7 +78,8 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#9a9aa0;font
 .item{display:block;width:100%;text-align:left;background:#1c1c1f;color:#fff;border:0;border-radius:12px;padding:16px;margin-top:10px;font-size:19px;font-family:inherit}
 .item.go{background:#1ed760;color:#000;text-align:center;font-weight:600}
 label{display:block;margin-top:22px;font-size:15px;color:#9a9aa0}
-input,textarea{width:100%;background:#1c1c1f;color:#fff;border:1px solid #3a3a3f;border-radius:10px;padding:12px;font-size:16px;margin-top:6px;font-family:inherit}
+select{display:block}
+input,textarea,select{width:100%;background:#1c1c1f;color:#fff;border:1px solid #3a3a3f;border-radius:10px;padding:12px;font-size:16px;margin-top:6px;font-family:inherit}
 #dateRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px}
 #tools{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}
 #lamp{display:none}
@@ -142,9 +143,17 @@ html.locked #player>*{flex-shrink:0}
  html.locked #fav{margin-top:6px;padding:10px}
  html.locked #msg{margin-top:2px}
 }
-#dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:#000;opacity:0;pointer-events:none;cursor:pointer;transition:opacity 1s}
-#dim.on{opacity:.65;pointer-events:auto}
-body.night #dim.on{opacity:.82}
+/* Ruheanzeige: nur eine große Uhr mit dem Wetter darunter */
+#dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:#000;opacity:0;pointer-events:none;cursor:pointer;transition:opacity .25s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b4b4bb}
+#dim.on{opacity:1;pointer-events:auto;transition:opacity 1s}
+body.night #dim{color:#74747c}
+#bigTime{font-size:31vw;font-weight:200;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bigDate{font-size:5vw;font-weight:300;margin-top:1vh}
+#bigWeather{display:flex;align-items:center;justify-content:center;margin-top:3vh;font-size:7vw;font-weight:300}
+#bigIcon{width:12vw;height:12vw;flex:none;margin-right:2vw}
+#bigIcon svg{width:100%;height:100%;display:block}
+#bigText{font-size:4vw;margin-left:3vw}
+body.night #bigIcon{opacity:.55}
 html.locked #msg{min-height:0;margin-top:2px}
 @media (orientation:landscape){
  html.standalone.locked #coverBox,html.standalone.locked #cover{width:92px;height:92px}
@@ -262,7 +271,7 @@ html.locked #quote.huge #quoteText{font-size:15px}
 @media (orientation:portrait) and (min-width:700px){
  html.locked #app{grid-template-rows:auto auto auto minmax(0,1fr)}
  html.locked #player{grid-column:1 / 3;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-column-gap:18px;align-items:center}
- html.locked #player>#head,html.locked #player>#progress,html.locked #player>#msg{grid-column:1 / 3}
+ html.locked #player>#head,html.locked #player>#progress,html.locked #player>#times,html.locked #player>#msg{grid-column:1 / 3}
  html.locked #player>#now{grid-column:1}
  html.locked #player>#controls{grid-column:2}
  html.locked #player>#vol{grid-column:1}
@@ -270,10 +279,44 @@ html.locked #quote.huge #quoteText{font-size:15px}
  html.locked #quote{grid-column:1 / 3;grid-row:3}
  html.locked #news{grid-column:1 / 3;grid-row:4}
 }
+/* Spielzeit */
+#times{display:flex;justify-content:space-between;font-size:13px;color:#b8b8c0;font-variant-numeric:tabular-nums;margin:-8px 0 8px;flex:none}
+#tRest{color:#1ed760;font-weight:600}
+html.locked #player #progress{margin-bottom:4px}
+html.locked #player #times{margin:0 0 4px}
+/* Rückmeldung der Wiedergabe-Tasten */
+#controls button{position:relative}
+#controls button:active{transform:scale(.88)}
+#controls button::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:3px solid #1ed760;opacity:0;pointer-events:none}
+#controls button.pop{animation:pop .45s ease-out}
+#controls button.pop::after{animation:ring .55s ease-out}
+#controls #prev.pop svg{animation:slideLeft .45s ease-out}
+#controls #next.pop svg{animation:slideRight .45s ease-out}
+#controls #play.pop svg{animation:flip .45s ease-out}
+@keyframes pop{0%{transform:scale(.82)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+@keyframes slideLeft{0%{transform:translateX(0);opacity:1}45%{transform:translateX(-16px);opacity:0}46%{transform:translateX(16px);opacity:0}100%{transform:translateX(0);opacity:1}}
+@keyframes slideRight{0%{transform:translateX(0);opacity:1}45%{transform:translateX(16px);opacity:0}46%{transform:translateX(-16px);opacity:0}100%{transform:translateX(0);opacity:1}}
+@keyframes flip{0%{transform:scale(.3) rotate(-90deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+/* mehr Abstand zwischen Lautstärke und Lieblingsplaylist */
+@media (orientation:landscape){
+ html.locked #player #controls{margin-top:4px}
+ html.locked #player #vol{margin-top:8px}
+ html.locked #player #fav{margin-top:20px}
+}
+@media (orientation:landscape) and (max-height:730px){
+ html.locked #player #controls{margin-top:0}
+ html.locked #player #vol{margin-top:2px}
+ html.locked #player #fav{margin-top:18px}
+}
+@media (orientation:portrait) and (min-width:700px){
+ html.locked #player{grid-column-gap:32px}
+ html.locked #player #vol,html.locked #player #fav{margin-top:14px}
+}
 </style>
 </head>
 <body>
-<div id="dim"></div>
+<div id="dim"><div id="bigTime">--:--</div><div id="bigDate"></div><div id="bigWeather"><span id="bigIcon"></span><span id="bigTemp"></span><span id="bigText"></span></div></div>
 <div id="shade"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="gGlow"><stop offset="45%" stop-color="#ffcf4a" stop-opacity=".55"/><stop offset="100%" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
@@ -303,6 +346,7 @@ html.locked #quote.huge #quoteText{font-size:15px}
       <a class="link" id="bApp" href="spotify://">App</a><button class="link" id="bLists">Playlists</button><button class="link" id="bDevices">Lautsprecher</button><button class="link" id="bSetup">⚙︎</button></span></div>
     <div id="now"><div id="coverBox"><span>♫</span><img id="cover" alt=""></div><div id="meta"><div id="title">Nichts läuft</div><div id="artist"></div></div></div>
     <div id="progress"><div id="bar"></div></div>
+    <div id="times"><span id="tPos"></span><span id="tRest"></span><span id="tLen"></span></div>
     <div id="controls">
       <button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L10 12z"/></svg></button>
       <button id="play" aria-label="Play oder Pause"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 4l13 8-13 8z"/></svg></button>
@@ -328,6 +372,8 @@ html.locked #quote.huge #quoteText{font-size:15px}
 
 <div class="panel" id="setup"><div class="inner">
   <h2>Einstellungen</h2>
+  <label>Abdunkeln zwischen 22 und 6 Uhr nach<select id="dimNight"><option value="15">15 Sekunden</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="300">5 Minuten</option><option value="600">10 Minuten</option></select></label>
+  <label>Abdunkeln zwischen 6 und 22 Uhr nach<select id="dimDay"><option value="60">1 Minute</option><option value="120">2 Minuten</option><option value="300">5 Minuten</option><option value="600">10 Minuten</option><option value="900">15 Minuten</option><option value="1800">30 Minuten</option><option value="3600">60 Minuten</option></select></label>
   <label>Redirect-URI (so im Spotify-Dashboard eintragen)<input id="redirect" readonly></label>
   <label>Spotify Client-ID<input id="clientId" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
   <button class="item go" id="bLogin">Bei Spotify anmelden</button>
@@ -358,7 +404,9 @@ function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.t
 function tick() {
   var d = new Date();
   $('time').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  $('bigTime').textContent = $('time').textContent;
   $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('bigDate').textContent = $('date').textContent;
   var h = d.getHours();
   var cls = h >= NIGHT_FROM || h < NIGHT_TO ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'evening';
   if (document.body.className !== cls) document.body.className = cls;
@@ -477,6 +525,9 @@ async function weather() {
     scene(s[0], w.current.is_day !== 0);
     $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
     $('wText').textContent = s[1];
+    $('bigIcon').innerHTML = $('wIcon').innerHTML;
+    $('bigTemp').textContent = $('wTemp').textContent;
+    $('bigText').textContent = s[1];
     $('days').innerHTML = '';
     d.time.forEach(function (day, i) {
       var box = el('div');
@@ -664,6 +715,28 @@ async function api(method, path, body) {
   try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
 }
 
+// Spielzeit läuft zwischen den Abfragen sekundenweise weiter
+var timeState = null, timeAt = 0;
+function mmss(ms) { var sec = Math.max(0, Math.floor(ms / 1000)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+function drawTime() {
+  if (state !== timeState) { timeState = state; timeAt = Date.now(); }
+  var item = state && state.item, len = item && item.duration_ms;
+  var pos = len ? Math.min(len, (state.progress_ms || 0) + (state.is_playing ? Date.now() - timeAt : 0)) : 0;
+  $('bar').style.width = len ? 100 * pos / len + '%' : '0';
+  $('tPos').textContent = len ? mmss(pos) : '';
+  $('tRest').textContent = len ? 'noch ' + mmss(Math.floor(len / 1000) * 1000 - Math.floor(pos / 1000) * 1000) : '';
+  $('tLen').textContent = len ? mmss(len) : '';
+}
+setInterval(drawTime, 500);
+// Sichtbare Rückmeldung beim Antippen von Zurück, Play/Pause und Vor
+['prev', 'play', 'next'].forEach(function (id) {
+  $(id).addEventListener('click', function () {
+    var b = $(id);
+    b.classList.remove('pop');
+    void b.offsetWidth;  // startet die Animation neu
+    b.classList.add('pop');
+  });
+});
 function show() {
   var item = state && state.item, dev = state && state.device;
   $('device').textContent = dev ? dev.name : 'Spotify';
@@ -675,7 +748,7 @@ function show() {
   else { $('cover').removeAttribute('src'); $('cover').style.visibility = 'hidden'; }
   if (src) { if ($('backdrop').getAttribute('src') !== src) $('backdrop').src = src; $('backdrop').style.visibility = 'visible'; }
   else { $('backdrop').removeAttribute('src'); $('backdrop').style.visibility = 'hidden'; }
-  $('bar').style.width = item && item.duration_ms ? Math.min(100, 100 * (state.progress_ms || 0) / item.duration_ms) + '%' : '0';
+  drawTime();
   $('playPath').setAttribute('d', state && state.is_playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z');
   var canVol = !!(dev && dev.supports_volume !== false && dev.volume_percent !== null);
   $('vol').disabled = !canVol;
@@ -985,9 +1058,17 @@ window.addEventListener('orientationchange', function () { setTimeout(fit, 300);
 fit();
 
 /* ---------- Abdunkeln ohne Berührung: tagsüber nach 10 Minuten, nachts nach 30 Sekunden ---------- */
-var DIM_DAY = 10 * 60 * 1000, DIM_NIGHT = 30 * 1000, lastTouch = Date.now();
-function dimAfter() { var h = new Date().getHours(); return h >= NIGHT_FROM || h < NIGHT_TO ? DIM_NIGHT : DIM_DAY; }
+// Einstellbar unter ⚙︎, Angaben in Sekunden
+var DIM_DEFAULT = { dimDay: 600, dimNight: 30 }, lastTouch = Date.now();
+function dimSeconds(key) { return Number(get(key)) || DIM_DEFAULT[key]; }
+function dimAfter() { var h = new Date().getHours(); return dimSeconds(h >= NIGHT_FROM || h < NIGHT_TO ? 'dimNight' : 'dimDay') * 1000; }
+['dimNight', 'dimDay'].forEach(function (key) {
+  $(key).value = String(dimSeconds(key));
+  $(key).onchange = function () { set(key, $(key).value); lastTouch = Date.now(); checkDim(); };
+});
+// Beim Abdunkeln sofort die aktuelle Minute zeigen
 function checkDim() {
+  if (!$('dim').classList.contains('on')) tick();
   // Während des Zahnputztimers bleibt das Display hell, der Ring gehört dann dem Timer
   if (timerId !== null) { lastTouch = Date.now(); $('dim').classList.remove('on'); return; }
   var total = dimAfter(), rest = Math.max(0, total - (Date.now() - lastTouch)), sec = Math.ceil(rest / 1000);
