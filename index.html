@@ -22,11 +22,16 @@ html,body{min-height:100%;background:#0b0f1c;color:#f2f2f2;font-family:-apple-sy
 #wIcon{width:72px;height:72px;margin:-6px 10px -6px 0;flex:none}
 #wIcon svg{width:100%;height:100%;display:block}
 .mini svg{width:36px;height:36px;display:block;margin:0 auto}
-.suntime{white-space:pre-line;font-size:13px;line-height:1.35;color:#ffc774;margin-top:2px}
+#days .suntime{display:flex;align-items:center;justify-content:center;font-size:13px;line-height:18px;color:#ffe0ae;margin-top:2px}
+#days .shine{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:18px;color:#ffe27a;margin-top:2px}
+#days .shine svg{width:14px;height:14px;margin-right:4px;flex:none}
+#days .rain{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:18px;color:#bfe4ff;margin-top:2px}
+#days .rain svg{width:13px;height:13px;margin-right:4px;flex:none}
+#days .suntime svg{width:19px;height:19px;margin-right:4px;flex:none}
 #wTemp{font-size:54px;font-weight:300;margin-right:14px}
 #wText{font-size:19px;color:#9a9aa0}
 #days{display:flex;margin-top:12px;font-size:17px;text-align:center}
-#days div{flex:1}
+#days>div{flex:1}
 h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#9a9aa0;font-weight:600}
 #news{position:relative;min-height:300px;padding:0;background:linear-gradient(135deg,#1b2a4a,#0c1020);-webkit-transform:translateZ(0)}
 .slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .8s}
@@ -36,6 +41,8 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#9a9aa0;font
 .cap span{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8ab8ff}
 .cap h3{font-size:25px;line-height:1.2;margin-top:4px}
 .cap p{font-size:16px;line-height:1.35;color:#d0d0d6;margin-top:6px;max-height:44px;overflow:hidden}
+.slide.long h3{font-size:20px}
+.slide.long p{display:none}
 #source{position:absolute;top:14px;left:14px;z-index:1;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:6px 10px}
 #dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;z-index:1}
 #dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);margin:0 4px;transition:width .3s}
@@ -90,12 +97,7 @@ input,textarea{width:100%;background:#1c1c1f;color:#fff;border:1px solid #3a3a3f
 #light::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
 #light::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:#fff;margin-top:-11px}
 #shade{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;background:#000;opacity:0;pointer-events:none}
-#hint{font-size:19px;margin-top:8px}
 #fav{margin-top:12px;text-align:center;flex:none;padding:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#timer{text-align:center;background:#000}
-#left{font-size:26vh;font-weight:200;font-variant-numeric:tabular-nums}
-#zone{font-size:30px;margin-bottom:24px}
-#timer .item{max-width:320px;margin:0 auto}
 @media (orientation:portrait){
  #app{grid-template-columns:1fr;grid-template-rows:auto;align-content:start}
  #time{font-size:20vw}
@@ -166,13 +168,122 @@ html.standalone #app,html.standalone.locked #app{padding-top:24px}
 .tile .pic img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .tile .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:600;line-height:1.3;height:39px;margin-top:8px}
 .tile.active{box-shadow:0 0 0 2px #1ed760}
+/* Countdown bis zum Abdunkeln */
+#clock{position:relative}
+#ring{position:absolute;top:14px;right:14px;width:58px;height:58px}
+#ring svg{width:100%;height:100%;display:block}
+#ring circle{fill:none;stroke-width:4}
+#ring .bg{stroke:rgba(255,255,255,.14)}
+#arc{stroke:#ffd54a;stroke-linecap:round;stroke-dasharray:131.95;transition:stroke-dashoffset 1s linear}
+#ring b{position:absolute;top:0;left:0;right:0;line-height:58px;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+/* Himmel im Wetterfeld */
+#weather{position:relative}
+#weather>div:not(#sky){position:relative;z-index:1}
+#sky{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;border-radius:22px;pointer-events:none}
+body.night #sky{opacity:.55}
+#weather[data-sky="clear-day"],#weather[data-sky="partly-day"]{background:linear-gradient(160deg,#2568b4,#173457)}
+#weather[data-sky="clear-night"],#weather[data-sky="partly-night"]{background:linear-gradient(160deg,#141c48,#090c20)}
+#weather[data-sky="cloud"],#weather[data-sky="fog"]{background:linear-gradient(160deg,#46536b,#232a39)}
+#weather[data-sky="rain"]{background:linear-gradient(160deg,#2c4664,#141e2e)}
+#weather[data-sky="storm"]{background:linear-gradient(160deg,#322b52,#12101f)}
+#weather[data-sky="snow"]{background:linear-gradient(160deg,#4d6585,#222e42)}
+#weather[data-sky] #wText,#weather[data-sky] #days{color:#eef1f8}
+#sky i{position:absolute;display:block}
+#sky .drop{top:-24px;width:2px;height:18px;border-radius:1px;background:linear-gradient(rgba(150,210,255,0),rgba(150,210,255,.65));animation:fall linear infinite}
+#sky .flake{top:-10px;width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.75);animation:drift linear infinite}
+#sky .star{width:3px;height:3px;border-radius:2px;background:#fff;animation:twinkle ease-in-out infinite}
+#sky .puff{width:240px;height:110px;background:radial-gradient(ellipse at center,rgba(255,255,255,.2),rgba(255,255,255,0) 68%);animation:pass linear infinite}
+#sky .halo{top:-90px;left:auto!important;right:-70px;width:240px;height:240px;border-radius:120px;background:radial-gradient(circle,rgba(255,214,90,.55),rgba(255,214,90,0) 68%);animation:breathe ease-in-out infinite}
+#sky .flash{top:0;left:0!important;right:0;bottom:0;background:#dcd6ff;opacity:0;animation:flash 6s linear infinite!important}
+@keyframes fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(-30px,320px,0)}}
+@keyframes drift{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(18px,150px,0)}100%{transform:translate3d(-6px,310px,0)}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+@keyframes pass{from{transform:translate3d(0,0,0)}to{transform:translate3d(800px,0,0)}}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+@keyframes flash{0%,91%,95%,100%{opacity:0}93%{opacity:.35}}
+/* Zahnputz-Timer im Ring */
+#zone{display:none;font-size:26px;font-weight:600;color:#6fd3ff;margin:4px 12px 0 0}
+#clock.brushing #date{display:none}
+#clock.brushing #zone{display:block}
+#clock.brushing #ring{width:84px;height:84px}
+#clock.brushing #ring b{line-height:84px;font-size:22px}
+#clock.brushing #arc{stroke:#6fd3ff}
+#clock.brushing #bTimer{background:#1f6f94}
+/* Zitat des Tages */
+#quote{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,rgba(72,52,104,.85),rgba(28,28,52,.85))}
+#quoteText{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:21px;line-height:1.35;margin-top:8px}
+#quote.long #quoteText{font-size:18px}
+#quoteBy{font-size:14px;color:#c4b8e0;margin-top:8px}
+/* iPad: Spotify kompakter, Zitat darunter, Nachrichten rechts über beide Zeilen */
+html.locked #quote{padding:14px 18px;min-height:0}
+html.locked #player{padding:12px 16px}
+html.locked #player .link{padding:6px 9px;font-size:13px}
+html.locked #player #now{margin:8px 0}
+html.locked #player #coverBox,html.locked #player #cover{width:64px;height:64px}
+html.locked #player #coverBox span{line-height:64px;font-size:30px}
+html.locked #player #title{font-size:19px}
+html.locked #player #artist{font-size:15px;margin-top:2px}
+html.locked #player #progress{margin-bottom:6px}
+html.locked #player #controls button{width:52px;height:52px;border-radius:26px}
+html.locked #player #controls #play{width:60px;height:60px;border-radius:30px}
+html.locked #player #controls svg{width:26px;height:26px}
+html.locked #player #vol{margin-top:2px;height:34px}
+html.locked #player #fav{margin-top:2px;padding:9px}
+html.locked #quote{padding:10px 16px}
+html.locked #quoteText{font-size:19px;line-height:1.3;margin-top:5px}
+html.locked #quote.long #quoteText{font-size:16px}
+html.locked #quoteBy{font-size:13px;margin-top:5px}
+html.locked #player{padding:10px 16px}
+html.locked #player #now{margin:6px 0}
+html.locked #player #vol{height:30px;margin-top:0}
+html.locked #player #fav{padding:8px}
+@media (orientation:landscape) and (max-height:730px){
+ html.locked #player{padding:8px 14px}
+ html.locked #player #now{margin:3px 0}
+ html.locked #player #coverBox,html.locked #player #cover{width:52px;height:52px}
+ html.locked #player #coverBox span{line-height:52px;font-size:24px}
+ html.locked #player #progress{margin-bottom:4px}
+ html.locked #player #controls button{width:46px;height:46px;border-radius:23px}
+ html.locked #player #controls #play{width:52px;height:52px;border-radius:26px}
+ html.locked #player #vol{height:28px}
+ html.locked #player #fav{padding:6px;margin-top:0}
+ html.locked #quote{padding:8px 14px}
+ html.locked #quoteText{font-size:17px}
+ html.locked #quote.long #quoteText{font-size:15px}
+}
+html.locked #quote.huge #quoteText{font-size:15px}
+@media (orientation:landscape) and (max-height:730px){ html.locked #quote.huge #quoteText{font-size:14px} }
+@media (orientation:landscape){
+ html.locked #app{grid-template-rows:auto minmax(0,1fr) auto}
+ html.locked #player{grid-column:1;grid-row:2}
+ html.locked #quote{grid-column:1;grid-row:3}
+ html.locked #news{grid-column:2;grid-row:2 / 4}
+}
+@media (orientation:portrait) and (min-width:700px){
+ html.locked #app{grid-template-rows:auto auto auto minmax(0,1fr)}
+ html.locked #player{grid-column:1 / 3;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-column-gap:18px;align-items:center}
+ html.locked #player>#head,html.locked #player>#progress,html.locked #player>#msg{grid-column:1 / 3}
+ html.locked #player>#now{grid-column:1}
+ html.locked #player>#controls{grid-column:2}
+ html.locked #player>#vol{grid-column:1}
+ html.locked #player>#fav{grid-column:2;min-width:0;font-size:15px}
+ html.locked #quote{grid-column:1 / 3;grid-row:3}
+ html.locked #news{grid-column:1 / 3;grid-row:4}
+}
 </style>
 </head>
 <body>
 <div id="dim"></div>
 <div id="shade"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gGlow"><stop offset="45%" stop-color="#ffcf4a" stop-opacity=".55"/><stop offset="100%" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="1" stop-color="#ffa927"/></linearGradient>
+  <linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b8ea"/></linearGradient>
+  <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c4da"/></linearGradient>
+  <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab4c8"/><stop offset="1" stop-color="#6b7488"/></linearGradient>
+</defs></svg>
 <div id="app">
-  <section class="card" id="clock"><div id="time">--:--</div><div id="dateRow"><div id="date"></div><span id="lampMsg"></span></div>
+  <section class="card" id="clock"><div id="ring" aria-label="Zeit bis zum Abdunkeln"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="21"/><circle id="arc" cx="24" cy="24" r="21" transform="rotate(-90 24 24)"/></svg><b id="ringText">10:00</b></div><div id="time">--:--</div><div id="dateRow"><div id="date"></div><div id="zone"></div><span id="lampMsg"></span></div>
     <div id="tools">
       <div id="lamp">
         <button class="ib on" id="lampOn" aria-label="Lampe an"><svg viewBox="0 0 24 24"><path d="M12 6a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.4V18h5v-.6c0-.5.3-1 .7-1.4A5.5 5.5 0 0 0 12 6z"/><path d="M9.8 19.5h4.4M10.5 22h3"/><path class="ray" d="M12 1v2.4M4.2 4.2l1.7 1.7M19.8 4.2l-1.7 1.7M2 11.5h2.4M19.6 11.5H22"/></svg></button>
@@ -181,15 +292,15 @@ html.standalone #app,html.standalone.locked #app{padding-top:24px}
       <button class="ib" id="bTimer" aria-label="Zähneputzen, 2 Minuten"><svg viewBox="0 0 24 24"><path d="M3 15.5h18a1 1 0 0 1 0 4H9l-6-1.5z"/><path d="M13 15V9.5M15.7 15V9.5M18.4 15V9.5M21 15V9.5"/></svg></button>
       <label id="bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><input type="range" id="light" min="20" max="100" value="100" aria-label="Helligkeit"></label>
     </div></section>
-  <section class="card">
+  <section class="card" id="weather">
+    <div id="sky"></div>
     <div class="row"><span id="wIcon"></span><span id="wTemp">--°</span><span id="wText">Wetter lädt …</span></div>
-    <div id="hint"></div>
     <div id="days"></div>
   </section>
   <section class="card" id="player">
     <img id="backdrop" alt="">
     <div id="head"><h2 id="device">Spotify</h2><span>
-      <a class="link" id="bApp" href="spotify://">App öffnen</a><button class="link" id="bLists">Playlists</button><button class="link" id="bDevices">Lautsprecher</button><button class="link" id="bSetup">⚙︎</button></span></div>
+      <a class="link" id="bApp" href="spotify://">App</a><button class="link" id="bLists">Playlists</button><button class="link" id="bDevices">Lautsprecher</button><button class="link" id="bSetup">⚙︎</button></span></div>
     <div id="now"><div id="coverBox"><span>♫</span><img id="cover" alt=""></div><div id="meta"><div id="title">Nichts läuft</div><div id="artist"></div></div></div>
     <div id="progress"><div id="bar"></div></div>
     <div id="controls">
@@ -201,6 +312,7 @@ html.standalone #app,html.standalone.locked #app{padding-top:24px}
     <button class="item" id="fav">♥ Lieblingsplaylist wählen</button>
     <div id="msg"></div>
   </section>
+  <section class="card" id="quote"><h2>Zitat des Tages</h2><p id="quoteText"></p><div id="quoteBy"></div></section>
   <section class="card" id="news">
     <div class="slide"><img alt=""><div class="cap"><span></span><h3></h3><p></p></div></div>
     <div class="slide"><img alt=""><div class="cap"><span></span><h3></h3><p></p></div></div>
@@ -208,7 +320,6 @@ html.standalone #app,html.standalone.locked #app{padding-top:24px}
   </section>
 </div>
 
-<div class="panel" id="timer"><div id="left">2:00</div><div id="zone"></div><button class="item go" id="stop">Beenden</button></div>
 
 <div class="panel" id="choose"><div id="sheet">
   <div id="sheetHead"><h2 id="chooseTitle"></h2><button id="close" data-close>✕ Schließen</button></div>
@@ -267,57 +378,105 @@ function sky(c) {
   return ['storm', 'Gewitter'];
 }
 /* Animierte Wettersymbole (SVG-Animationen, laufen auch auf altem Safari) */
-function anim(type, from, to, dur, begin) {
-  return '<animateTransform attributeName="transform" type="' + type + '" values="' + from + ';' + to + '" dur="' + dur + 's" begin="' + (begin || 0) + 's" repeatCount="indefinite"/>';
+function anim(type, values, dur, begin) {
+  return '<animateTransform attributeName="transform" type="' + type + '" values="' + values + '" dur="' + dur + 's" begin="' + (begin || 0) + 's" repeatCount="indefinite"/>';
+}
+function fade(values, dur, begin, attr) {
+  return '<animate attributeName="' + (attr || 'opacity') + '" values="' + values + '" dur="' + dur + 's" begin="' + (begin || 0) + 's" repeatCount="indefinite"/>';
 }
 function icon(kind, day) {
-  var sun = '<g><circle cx="32" cy="32" r="12" fill="#ffd54a"/><path stroke="#ffd54a" stroke-width="4" stroke-linecap="round" d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M15 49l5-5M44 20l5-5"/>' + anim('rotate', '0 32 32', '360 32 32', 18) + '</g>';
-  var moon = '<g><path fill="#dfe6ff" d="M38 12a20 20 0 1 0 14 32 17 17 0 0 1-14-32z"/>' + anim('rotate', '-6 32 32;6 32 32', '-6 32 32', 7) + '</g>';
-  var star = day === false ? moon : sun;
-  var cloud = function (fill) {
-    return '<g><path fill="' + fill + '" d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27-2 11 11 0 0 1 1 22z"/>' + anim('translate', '-2 0;3 0', '-2 0', 6) + '</g>';
+  var sun = '<circle cx="32" cy="32" r="22" fill="url(#gGlow)">' + fade('20;29;20', 4, 0, 'r') + '</circle>' +
+    '<g stroke="#ffc63d" stroke-width="3.5" stroke-linecap="round"><path d="M32 7v7M32 50v7M7 32h7M50 32h7M14.3 14.3l5 5M44.7 44.7l5 5M14.3 49.7l5-5M44.7 19.3l5-5"/>' + anim('rotate', '0 32 32;360 32 32', 24) + '</g>' +
+    '<circle cx="32" cy="32" r="12.5" fill="url(#gSun)"/>';
+  var star = function (x, y, b) { return '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="#fff">' + fade('1;.15;1', 2.6, b) + '</circle>'; };
+  var moon = '<g><path fill="url(#gMoon)" d="M36 11a21 21 0 1 0 17 33 18 18 0 0 1-17-33z"/>' + anim('rotate', '-7 32 32;7 32 32;-7 32 32', 8) + '</g>' + star(49, 14, 0) + star(56, 28, .9) + star(43, 25, 1.7);
+  var sky1 = day === false ? moon : sun;
+  var cloud = function (grad, move, dur) {
+    return '<g><path fill="url(#' + grad + ')" d="M18 47a11 11 0 0 1 0-22 15 15 0 0 1 29-2 12 12 0 0 1 0 24z"/>' + anim('translate', move, dur) + '</g>';
   };
-  var drops = function (snow) {
-    return [22, 32, 42].map(function (x, i) {
-      var shape = snow ? '<circle cx="' + x + '" cy="50" r="2.6" fill="#fff"/>' : '<path d="M' + x + ' 48l-2 6" stroke="#6fc3ff" stroke-width="3" stroke-linecap="round"/>';
-      return '<g>' + shape + anim('translate', '0 -2', '0 9', snow ? 2.4 : 1, i * (snow ? 0.7 : 0.3)) + '</g>';
-    }).join('');
-  };
-  var body;
-  if (kind === 'clear') body = star;
-  else if (kind === 'partly') body = '<g transform="translate(8 -6) scale(.8)">' + star + '</g>' + cloud('#e8ecf4');
-  else if (kind === 'cloud') body = '<g transform="translate(10 -6) scale(.8)">' + cloud('#8d96a8') + '</g>' + cloud('#e8ecf4');
-  else if (kind === 'fog') body = [22, 32, 42].map(function (y, i) {
-    return '<g><path d="M12 ' + y + 'h40" stroke="#c4cad6" stroke-width="5" stroke-linecap="round"/>' + anim('translate', '-5 0;5 0', '-5 0', 4 + i) + '</g>';
+  var rain = [20, 30, 40, 49].map(function (x, i) {
+    return '<g><path d="M' + x + ' 47l-2.500 7" stroke="#6fc8ff" stroke-width="3" stroke-linecap="round"/>' + anim('translate', '1 -3;-2 9', .9, i * .22) + fade('0;1;0', .9, i * .22) + '</g>';
   }).join('');
-  else if (kind === 'storm') body = cloud('#8d96a8') + '<path fill="#ffd54a" d="M33 40l-9 14h7l-3 10 12-16h-7l4-8z"><animate attributeName="opacity" values="1;1;.15;1;.15;1" dur="3s" repeatCount="indefinite"/></path>';
-  else body = cloud(kind === 'snow' ? '#e8ecf4' : '#aab3c5') + drops(kind === 'snow');
+  var snow = [20, 31, 42, 51].map(function (x, i) {
+    return '<g><path d="M' + x + ' 47v8M' + (x - 3.5) + ' 49l7 4M' + (x - 3.5) + ' 53l7-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>' + anim('translate', '0 -3;3 3;0 9', 2.6, i * .65) + fade('0;1;0', 2.6, i * .65) + '</g>';
+  }).join('');
+  var body;
+  if (kind === 'clear') body = sky1;
+  else if (kind === 'partly') body = '<g transform="translate(14 -7) scale(.75)">' + sky1 + '</g>' + cloud('gCloud', '-3 3;4 3;-3 3', 7);
+  else if (kind === 'cloud') body = '<g transform="translate(13 -8) scale(.75)">' + cloud('gDark', '4 0;-5 0;4 0', 9) + '</g>' + cloud('gCloud', '-3 2;4 2;-3 2', 6);
+  else if (kind === 'fog') body = '<g transform="translate(0 -8)">' + cloud('gCloud', '-2 0;3 0;-2 0', 7) + '</g>' + [46, 53, 60].map(function (y, i) {
+    return '<g><path d="M12 ' + y + 'h40" stroke="#c4cad6" stroke-width="3.5" stroke-linecap="round"/>' + anim('translate', '-6 0;6 0;-6 0', 4 + i) + '</g>';
+  }).join('');
+  else if (kind === 'storm') body = '<g transform="translate(0 -7)">' + cloud('gDark', '-2 0;3 0;-2 0', 6) + '</g>' + rain + '<path fill="#ffd43b" d="M34 36l-10 15h8l-4 12 13-18h-8l5-9z">' + fade('1;1;.1;1;.1;1;1', 3) + '</path>';
+  else body = '<g transform="translate(0 -6)">' + cloud(kind === 'snow' ? 'gCloud' : 'gDark', '-2 0;3 0;-2 0', 6) + '</g>' + (kind === 'snow' ? snow : rain);
   return '<svg viewBox="0 0 64 64">' + body + '</svg>';
 }
-function umbrella(w) {
-  var h = w.hourly, now = w.current.time.slice(0, 13), from = -1;
-  for (var i = 0; i < h.time.length; i++) if (h.time[i].slice(0, 13) === now) { from = i; break; }
-  if (from < 0) return '';
-  for (var k = from; k < Math.min(from + 12, h.time.length); k++) {
-    if (h.precipitation_probability[k] >= 50 && h.precipitation[k] >= 0.1) {
-      var day = h.time[k].slice(0, 10) === w.current.time.slice(0, 10) ? '' : 'morgen ';
-      var when = k === from ? 'jetzt' : day + 'ab ' + Number(h.time[k].slice(11, 13)) + ' Uhr';
-      return '☂️ Schirm mitnehmen: ' + when + ' Niederschlag';
+// Sonnenaufgang (Pfeil hoch) und -untergang (Pfeil runter)
+function sunIcon(up) {
+  var color = up ? '#ffc63d' : '#ff8a5c';
+  return '<svg viewBox="0 0 24 24"><path fill="' + color + '" d="M6 19a6 6 0 0 1 12 0z"/><g fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19h20M3.500 13.500l2 1.3M20.500 13.500l-2 1.3"/><path d="' +
+    (up ? 'M12 11V3M8.500 6.500L12 3l3.500 3.500' : 'M12 3v8M8.500 7.500L12 11l3.500-3.500') + '">' + anim('translate', up ? '0 1;0 -1.500;0 1' : '0 -1.500;0 1;0 -1.500', 2) + '</path></g></svg>';
+}
+function sunRow(up, iso) {
+  var row = el('div', '', 'suntime');
+  row.title = up ? 'Sonnenaufgang' : 'Sonnenuntergang';
+  row.innerHTML = sunIcon(up);
+  row.appendChild(el('span', iso.slice(11, 16)));
+  return row;
+}
+// Bewegter Himmel hinter dem Wetter
+function scene(kind, day) {
+  var name = kind === 'clear' || kind === 'partly' ? kind + (day ? '-day' : '-night') : kind;
+  var box = $('sky');
+  if ($('weather').getAttribute('data-sky') === name) return;
+  $('weather').setAttribute('data-sky', name);
+  box.innerHTML = '';
+  var add = function (cls, n) {
+    for (var i = 0; i < n; i++) {
+      var p = el('i', '', cls);
+      p.style.left = (Math.random() * 100) + '%';
+      if (cls === 'star') p.style.top = (Math.random() * 70) + '%';
+      if (cls === 'puff') { p.style.top = (i * 28 - 20) + 'px'; p.style.left = '-240px'; }
+      var time = cls === 'drop' ? .9 + Math.random() * .5 : cls === 'flake' ? 5 + Math.random() * 4 : cls === 'puff' ? 40 + i * 14 : 2 + Math.random() * 3;
+      p.style.animationDuration = time + 's';
+      p.style.animationDelay = (-Math.random() * time) + 's';
+      box.appendChild(p);
     }
-  }
-  return '👍 Kein Schirm nötig (nächste 12 Std.)';
+  };
+  if (kind === 'rain' || kind === 'storm') add('drop', 30);
+  if (kind === 'storm') add('flash', 1);
+  if (kind === 'snow') add('flake', 26);
+  if (kind === 'cloud' || kind === 'fog' || kind === 'partly') add('puff', 3);
+  if (!day && (kind === 'clear' || kind === 'partly')) add('star', 18);
+  if (day && (kind === 'clear' || kind === 'partly')) add('halo', 1);
+}
+// Regenwahrscheinlichkeit eines Tages in Prozent
+function rainRow(percent) {
+  var row = el('div', '', 'rain');
+  row.title = 'Regenwahrscheinlichkeit';
+  row.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#6fc8ff" d="M12 2.5C9 7 5.500 11 5.500 15a6.500 6.500 0 0 0 13 0c0-4-3.500-8-6.500-12.500z"/></svg>';
+  row.appendChild(el('span', Math.round(percent) + ' %'));
+  return row;
+}
+// Erwartete Sonnenstunden eines Tages (Open-Meteo liefert Sekunden)
+function shineRow(seconds) {
+  var row = el('div', '', 'shine');
+  row.title = 'Sonnenstunden';
+  row.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd54a"/><path stroke="#ffd54a" stroke-width="2.200" stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>';
+  row.appendChild(el('span', (Math.round(seconds / 360) / 10).toLocaleString('de-DE') + ' h'));
+  return row;
 }
 async function weather() {
   try {
     var r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=4');
+      '&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunshine_duration,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=4');
     if (!r.ok) throw new Error(r.status);
     var w = await r.json();
     var s = sky(w.current.weather_code), d = w.daily;
     $('wIcon').innerHTML = icon(s[0], w.current.is_day !== 0);
+    scene(s[0], w.current.is_day !== 0);
     $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
     $('wText').textContent = s[1];
-    $('hint').textContent = umbrella(w);
     $('days').innerHTML = '';
     d.time.forEach(function (day, i) {
       var box = el('div');
@@ -327,35 +486,65 @@ async function weather() {
       pic.innerHTML = icon(sky(d.weather_code[i])[0], true);
       box.appendChild(pic);
       box.appendChild(el('div', Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°'));
-      if (d.sunrise && d.sunset) box.appendChild(el('div', '↑ ' + d.sunrise[i].slice(11, 16) + '\n↓ ' + d.sunset[i].slice(11, 16), 'suntime'));
+      var chance = d.precipitation_probability_max && d.precipitation_probability_max[i];
+      if (chance !== null && chance !== undefined) box.appendChild(rainRow(chance));
+      var shine = d.sunshine_duration && d.sunshine_duration[i];
+      if (shine !== null && shine !== undefined) box.appendChild(shineRow(shine));
+      if (d.sunrise && d.sunset) { box.appendChild(sunRow(true, d.sunrise[i])); box.appendChild(sunRow(false, d.sunset[i])); }
       $('days').appendChild(box);
     });
   } catch (e) { $('wText').textContent = 'Wetter gerade nicht erreichbar'; }
 }
 
-/* ---------- Nachrichten: Tagesschau, sonst RSS über rss2json ---------- */
-function pickImage(n) {
-  var t = n.teaserImage || {}, v = t.imageVariants || t;
-  return v['16x9-960'] || v['16x9-640'] || v['16x9-1280'] || v['16x9-512'] || v['1x1-840'] || '';
+/* ---------- Gute Nachrichten: Good News (deutsch) und Positive News (englisch) ---------- */
+var SOURCES = [
+  { label: 'Good News', site: 'https://goodnews.eu', feed: 'https://goodnews.eu/feed/' },
+  { label: 'Positive News · English', site: 'https://www.positive.news', feed: 'https://www.positive.news/feed/' }
+];
+function plain(html) {
+  var t = new DOMParser().parseFromString(html || '', 'text/html').body.textContent || '';
+  return t.replace(/\s+/g, ' ').replace(/\[(…|\.\.\.)\]/g, '…').trim();
 }
-async function fromApi() {
-  var r = await fetch('https://www.tagesschau.de/api2u/homepage/');
+async function getJson(url) {
+  var r = await fetch(url);
   if (!r.ok) throw new Error(r.status);
-  var j = await r.json();
-  return j.news.filter(function (n) { return n.title; }).map(function (n) {
-    return { t: n.title, s: n.firstSentence || '', k: n.topline || '', i: pickImage(n) };
+  return r.json();
+}
+function sized(m) {
+  var z = (m.media_details && m.media_details.sizes) || {};
+  var pick = z.medium_large || z['large-image'] || z['1536x1536'];
+  return (pick && pick.source_url) || m.source_url || '';
+}
+// Direkt von der Seite (mit Bildern)
+async function fromSite(src) {
+  var posts = await getJson(src.site + '/wp-json/wp/v2/posts?per_page=5&_fields=title,excerpt,featured_media,featured_image_url,jetpack_featured_media_url');
+  var images = {};
+  var ids = posts.filter(function (n) { return !n.featured_image_url && !n.jetpack_featured_media_url && n.featured_media; })
+    .map(function (n) { return n.featured_media; });
+  if (ids.length) {
+    try {
+      (await getJson(src.site + '/wp-json/wp/v2/media?include=' + ids.join(',') + '&_fields=id,source_url,media_details'))
+        .forEach(function (m) { images[m.id] = sized(m); });
+    } catch (e) {}
+  }
+  return posts.map(function (n) {
+    return { t: plain(n.title.rendered), s: plain(n.excerpt && n.excerpt.rendered), k: src.label,
+      i: n.featured_image_url || n.jetpack_featured_media_url || images[n.featured_media] || '' };
   });
 }
-async function fromRss() {
-  var r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.tagesschau.de/index~rss2.xml'));
-  var j = await r.json();
+// Ersatzweg über rss2json (meist ohne Bilder)
+async function fromRss(src) {
+  var j = await getJson('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.feed));
   if (j.status !== 'ok') throw new Error('rss');
-  return j.items.map(function (n) {
-    var parse = function (html) { return new DOMParser().parseFromString(html || '', 'text/html'); };
-    var img = parse(n.content).querySelector('img');
-    var src = n.thumbnail || (n.enclosure && n.enclosure.link) || (img && img.getAttribute('src')) || '';
-    return { t: n.title, s: (parse(n.description).body.textContent || '').trim(), k: '', i: src };
+  return j.items.slice(0, 5).map(function (n) {
+    var img = new DOMParser().parseFromString(n.content || '', 'text/html').querySelector('img');
+    var pic = n.thumbnail || (n.enclosure && n.enclosure.link) || (img && img.getAttribute('src')) || '';
+    return { t: plain(n.title), s: plain(n.description), k: src.label, i: pic };
   });
+}
+async function load(src) {
+  try { return await fromSite(src); }
+  catch (e) { try { return await fromRss(src); } catch (e2) { return []; } }
 }
 var stories = [], current = 0, layer = 0, slideTimer = null;
 function slide(i) {
@@ -370,6 +559,7 @@ function slide(i) {
   box.querySelector('span').textContent = n.k;
   box.querySelector('h3').textContent = n.t;
   box.querySelector('p').textContent = n.s;
+  box.classList.toggle('long', n.t.length > 80);
   box.classList.add('on');
   boxes[1 - layer].classList.remove('on');
   Array.prototype.forEach.call($('dots').children, function (d, k) { d.classList.toggle('on', k === current); });
@@ -384,11 +574,12 @@ $('news').addEventListener('touchend', function (e) {
 });
 $('news').addEventListener('click', function () { slide(current + 1); });
 async function news() {
-  var items;
-  try { items = await fromApi(); }
-  catch (e) { try { items = await fromRss(); } catch (e2) { $('source').textContent = 'Nachrichten gerade nicht erreichbar'; return; } }
-  $('source').textContent = 'tagesschau.de';
-  stories = items.slice(0, 8);
+  var lists = await Promise.all(SOURCES.map(load));
+  var items = [];
+  for (var i = 0; i < 5; i++) lists.forEach(function (l) { if (l[i] && l[i].t) items.push(l[i]); });
+  if (!items.length) { if (!stories.length) $('source').textContent = 'Nachrichten gerade nicht erreichbar'; return; }
+  $('source').textContent = 'Gute Nachrichten';
+  stories = items;
   $('dots').innerHTML = '';
   stories.forEach(function () { $('dots').appendChild(el('i')); });
   slide(0);
@@ -620,6 +811,93 @@ $('light').value = get('light') || 100;
 setLight($('light').value);
 $('light').oninput = function () { setLight(this.value); set('light', this.value); };
 
+/* ---------- Zitat des Tages (wechselt um Mitternacht) ---------- */
+var QUOTES = [
+  ['Werde, der du bist!', 'Friedrich Nietzsche, Also sprach Zarathustra'],
+  ['Es ist nicht genug, zu wissen, man muss auch anwenden; es ist nicht genug, zu wollen, man muss auch tun.', 'Johann Wolfgang von Goethe, Wilhelm Meisters Wanderjahre'],
+  ['Nicht weil es schwer ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwer.', 'Seneca, Briefe an Lucilius'],
+  ['Eine Reise von tausend Meilen beginnt mit dem ersten Schritt.', 'Laozi, Daodejing'],
+  ['Well done is better than well said.', 'Benjamin Franklin, Poor Richard’s Almanack'],
+  ['Hat man sein Warum des Lebens, so verträgt man sich fast mit jedem Wie.', 'Friedrich Nietzsche, Götzen-Dämmerung'],
+  ['Früh übt sich, was ein Meister werden will.', 'Friedrich Schiller, Wilhelm Tell'],
+  ['Streite nicht länger darüber, wie ein guter Mensch sein soll, sondern sei einer.', 'Marc Aurel, Selbstbetrachtungen'],
+  ['Was wir lernen müssen, um es zu tun, das lernen wir, indem wir es tun.', 'Aristoteles, Nikomachische Ethik'],
+  ['Wer begonnen hat, hat schon zur Hälfte getan.', 'Horaz, Episteln'],
+  ['Trust thyself: every heart vibrates to that iron string.', 'Ralph Waldo Emerson, Self-Reliance'],
+  ['Sapere aude! Habe Mut, dich deines eigenen Verstandes zu bedienen!', 'Immanuel Kant, Was ist Aufklärung?'],
+  ['Wo aber Gefahr ist, wächst das Rettende auch.', 'Friedrich Hölderlin, Patmos'],
+  ['Man muss noch Chaos in sich haben, um einen tanzenden Stern gebären zu können.', 'Friedrich Nietzsche, Also sprach Zarathustra'],
+  ['Der Worte sind genug gewechselt, lasst mich auch endlich Taten sehn!', 'Johann Wolfgang von Goethe, Faust'],
+  ['Es ist nicht wenig Zeit, die wir haben, sondern viel Zeit, die wir nicht nutzen.', 'Seneca, Von der Kürze des Lebens'],
+  ['Lernen ohne zu denken ist nutzlos, denken ohne zu lernen ist gefährlich.', 'Konfuzius, Gespräche'],
+  ['Der Tropfen höhlt den Stein.', 'Ovid, Briefe vom Schwarzen Meer'],
+  ['Our doubts are traitors and make us lose the good we oft might win by fearing to attempt.', 'William Shakespeare, Measure for Measure'],
+  ['Nicht die Dinge selbst beunruhigen die Menschen, sondern die Meinungen über die Dinge.', 'Epiktet, Handbüchlein der Moral'],
+  ['Du musst dein Leben ändern.', 'Rainer Maria Rilke, Archaïscher Torso Apollos'],
+  ['Wer immer strebend sich bemüht, den können wir erlösen.', 'Johann Wolfgang von Goethe, Faust II'],
+  ['Wer andere kennt, ist klug. Wer sich selbst kennt, ist weise.', 'Laozi, Daodejing'],
+  ['Was mich nicht umbringt, macht mich stärker.', 'Friedrich Nietzsche, Götzen-Dämmerung'],
+  ['Dem Mutigen hilft Gott.', 'Friedrich Schiller, Wilhelm Tell'],
+  ['Wer nicht weiß, welchen Hafen er ansteuert, für den ist kein Wind günstig.', 'Seneca, Briefe an Lucilius'],
+  ['If you have built castles in the air, your work need not be lost. Now put the foundations under them.', 'Henry David Thoreau, Walden'],
+  ['Die Seele nimmt die Farbe deiner Gedanken an.', 'Marc Aurel, Selbstbetrachtungen'],
+  ['Einen Fehler machen und ihn nicht korrigieren: das erst ist ein Fehler.', 'Konfuzius, Gespräche'],
+  ['In der Beschränkung zeigt sich erst der Meister.', 'Johann Wolfgang von Goethe, Natur und Kunst'],
+  ['Sie können es, weil sie glauben, es zu können.', 'Vergil, Aeneis'],
+  ['Das Leben kann nur rückwärts verstanden, muss aber vorwärts gelebt werden.', 'Søren Kierkegaard, Tagebücher'],
+  ['Nur die ergangenen Gedanken haben Wert.', 'Friedrich Nietzsche, Götzen-Dämmerung'],
+  ['Nicht was wir erleben, sondern wie wir es empfinden, macht unser Schicksal aus.', 'Marie von Ebner-Eschenbach, Aphorismen'],
+  ['Während man das Leben aufschiebt, eilt es vorüber.', 'Seneca, Briefe an Lucilius'],
+  ['It is not the critic who counts.', 'Theodore Roosevelt, Rede in Paris 1910'],
+  ['Der Mensch ist nur da ganz Mensch, wo er spielt.', 'Friedrich Schiller, Über die ästhetische Erziehung'],
+  ['Carpe diem. Nutze den Tag.', 'Horaz, Oden'],
+  ['Die beste Art, sich zu wehren, ist, nicht Gleiches mit Gleichem zu vergelten.', 'Marc Aurel, Selbstbetrachtungen'],
+  ['Im Anfang war die Tat.', 'Johann Wolfgang von Goethe, Faust'],
+  ['Wer nichts weiß, muss alles glauben.', 'Marie von Ebner-Eschenbach, Aphorismen'],
+  ['Formel meines Glücks: ein Ja, ein Nein, eine gerade Linie, ein Ziel.', 'Friedrich Nietzsche, Götzen-Dämmerung']
+];
+// Neue Zitate von zitat-service.de, nur Dichter und Denker. Die Liste oben springt ein, wenn die Seite nicht antwortet.
+// Goethe, Laozi, Konfuzius, Aristoteles, Ebner-Eschenbach, Sokrates, Schopenhauer, Seneca, Nietzsche, Marc Aurel,
+// Kant, Schiller, Lichtenberg, Voltaire, Morgenstern, Lessing, Emerson, Fontane, Buddha, Rousseau
+var AUTHORS = [33, 46, 31, 45, 26, 38, 41, 27, 112, 231, 129, 34, 200, 85, 86, 126, 145, 79, 29, 39];
+var quoteTry = 0;
+function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function stored(key, empty) { try { return JSON.parse(get(key)) || empty; } catch (e) { return empty; } }
+function showQuote(text, by) {
+  $('quoteText').textContent = '„' + text + '“';
+  $('quoteBy').textContent = by;
+  $('quote').classList.toggle('long', text.length > 70);
+  $('quote').classList.toggle('huge', text.length > 105);
+}
+async function fetchQuote(day) {
+  var seen = stored('seen', []);
+  for (var i = 0; i < 8; i++) {
+    var author = AUTHORS[Math.floor(Math.random() * AUTHORS.length)];
+    var r = await fetch('https://api.zitat-service.de/v1/quote?language=de&authorId=' + author);
+    if (r.status === 404) continue;
+    if (!r.ok) throw new Error(r.status);
+    var j = await r.json(), text = (j.quote || '').trim();
+    if (!text || text.length > 140 || seen.indexOf(text) >= 0) continue;
+    var by = j.authorName || '';
+    if (j.source && j.source.length <= 40) by += ', ' + j.source;
+    set('quote', JSON.stringify({ d: day, q: text, by: by }));
+    seen.push(text);
+    set('seen', JSON.stringify(seen.slice(-150)));
+    return showQuote(text, by);
+  }
+}
+function quote() {
+  var day = today(), saved = stored('quote', null);
+  if (saved && saved.d === day) return showQuote(saved.q, saved.by);
+  var d = new Date(), n = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  showQuote(QUOTES[n % QUOTES.length][0], QUOTES[n % QUOTES.length][1]);
+  if (Date.now() - quoteTry < 30 * 60 * 1000) return;
+  quoteTry = Date.now();
+  fetchQuote(day).catch(function () {});
+}
+quote();
+setInterval(quote, 60000);
+
 /* ---------- Zahnputz-Timer ---------- */
 var ZONES = ['Oben links', 'Oben rechts', 'Unten rechts', 'Unten links'];
 var timerId = null, audio = null, lastZone = 0;
@@ -630,8 +908,14 @@ function beep(times) {
     o.frequency.value = 880; o.connect(audio.destination); o.start(t); o.stop(t + 0.15);
   }
 }
-function stopTimer() { clearInterval(timerId); timerId = null; $('timer').classList.remove('open'); }
+// Der Timer läuft im Ring neben der Uhr, die Nachrichten bleiben sichtbar
+function stopTimer() {
+  clearInterval(timerId); clearTimeout(timerId); timerId = null;
+  $('clock').classList.remove('brushing');
+  lastTouch = Date.now(); checkDim();
+}
 $('bTimer').onclick = function () {
+  if (timerId !== null) { stopTimer(); return; }  // zweites Antippen beendet
   var AC = window.AudioContext || window.webkitAudioContext;
   if (AC && !audio) audio = new AC();
   if (audio && audio.resume) audio.resume();
@@ -640,17 +924,17 @@ $('bTimer').onclick = function () {
   function step() {
     var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     var zone = Math.min(3, Math.floor((120 - left) / 30));
-    $('left').textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    $('ringText').textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    $('arc').style.strokeDashoffset = 131.95 * (1 - left / 120);
     $('zone').textContent = left ? ZONES[zone] : 'Fertig ✨';
     if (left && zone !== lastZone) { lastZone = zone; beep(1); }
     if (!left) { clearInterval(timerId); beep(3); timerId = setTimeout(stopTimer, 5000); }
   }
   clearInterval(timerId);
-  $('timer').classList.add('open');
-  step();
+  $('clock').classList.add('brushing');
   timerId = setInterval(step, 250);
+  step();
 };
-$('stop').onclick = stopTimer;
 
 /* ---------- Einstellungen ---------- */
 $('bSetup').onclick = function () {
@@ -700,14 +984,23 @@ window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 fit();
 
-/* ---------- Abdunkeln nach 10 Minuten ohne Berührung ---------- */
-var DIM_AFTER = 10 * 60 * 1000, lastTouch = Date.now();
-function checkDim() { $('dim').classList.toggle('on', Date.now() - lastTouch >= DIM_AFTER); }
-function stayBright() { if (!$('dim').classList.contains('on')) lastTouch = Date.now(); }
+/* ---------- Abdunkeln ohne Berührung: tagsüber nach 10 Minuten, nachts nach 30 Sekunden ---------- */
+var DIM_DAY = 10 * 60 * 1000, DIM_NIGHT = 30 * 1000, lastTouch = Date.now();
+function dimAfter() { var h = new Date().getHours(); return h >= NIGHT_FROM || h < NIGHT_TO ? DIM_NIGHT : DIM_DAY; }
+function checkDim() {
+  // Während des Zahnputztimers bleibt das Display hell, der Ring gehört dann dem Timer
+  if (timerId !== null) { lastTouch = Date.now(); $('dim').classList.remove('on'); return; }
+  var total = dimAfter(), rest = Math.max(0, total - (Date.now() - lastTouch)), sec = Math.ceil(rest / 1000);
+  $('dim').classList.toggle('on', rest === 0);
+  $('ringText').textContent = Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + sec % 60;
+  $('arc').style.strokeDashoffset = 131.95 * (1 - rest / total);
+}
+function stayBright() { if (!$('dim').classList.contains('on')) { lastTouch = Date.now(); checkDim(); } }
 ['touchstart', 'click', 'input'].forEach(function (type) { document.addEventListener(type, stayBright, true); });
 // Die erste Berührung im abgedunkelten Zustand weckt nur auf und löst nichts aus.
 $('dim').onclick = function () { lastTouch = Date.now(); checkDim(); };
-setInterval(checkDim, 5000);
+setInterval(checkDim, 1000);
+checkDim();
 
 if (navigator.standalone) document.documentElement.classList.add('standalone');
 
