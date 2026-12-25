@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Bad">
+<title>Bad-Display</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body.morning{background:linear-gradient(160deg,#5a3a5e,#2b3f6b 45%,#0d1224)}
+body.day{background:linear-gradient(160deg,#1f5f8b,#173a5e 45%,#0b1426)}
+body.evening{background:linear-gradient(160deg,#6b3344,#33244f 45%,#0d0e20)}
+body.night{background:#000}
+html,body{min-height:100%;background:#0b0f1c;color:#f2f2f2;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+#app{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);grid-template-rows:auto 1fr;grid-gap:12px;min-height:100vh;padding:14px}
+.card{background:rgba(22,24,32,.72);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:18px;overflow:hidden;min-height:0;min-width:0}
+#time{font-size:10vw;font-weight:200;text-shadow:0 4px 24px rgba(0,0,0,.35);line-height:1;font-variant-numeric:tabular-nums}
+#date{font-size:22px;color:#9a9aa0;margin:4px 12px 0 0}
+.row{display:flex;align-items:center}
+#wIcon{font-size:54px;margin-right:14px}
+#wTemp{font-size:54px;font-weight:300;margin-right:14px}
+#wText{font-size:19px;color:#9a9aa0}
+#days{display:flex;margin-top:12px;font-size:17px;text-align:center}
+#days div{flex:1}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#9a9aa0;font-weight:600}
+#news{position:relative;min-height:300px;padding:0;background:linear-gradient(135deg,#1b2a4a,#0c1020);-webkit-transform:translateZ(0)}
+.slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .8s}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;border-radius:22px}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:80px 20px 34px;border-radius:0 0 22px 22px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82) 45%,rgba(0,0,0,.94))}
+.cap span{display:block;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8ab8ff}
+.cap h3{font-size:25px;line-height:1.2;margin-top:4px}
+.cap p{font-size:16px;line-height:1.35;color:#d0d0d6;margin-top:6px;max-height:44px;overflow:hidden}
+#source{position:absolute;top:14px;left:14px;z-index:1;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:6px 10px}
+#dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;z-index:1}
+#dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);margin:0 4px;transition:width .3s}
+#dots i.on{width:22px;background:#fff}
+#player{display:flex;flex-direction:column;position:relative}
+#player>*{position:relative}
+#player>#backdrop{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.22;border-radius:22px}
+#coverBox{position:relative;width:110px;height:110px;margin-right:16px;flex:none;border-radius:14px;background:linear-gradient(135deg,#1ed760,#0b5d33);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+#coverBox span{position:absolute;top:0;left:0;right:0;line-height:110px;text-align:center;font-size:48px;color:rgba(255,255,255,.85)}
+#progress{height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin-bottom:14px;flex:none}
+#bar{height:4px;width:0;border-radius:2px;background:#1ed760}
+#head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.link{display:inline-block;text-decoration:none;background:rgba(255,255,255,.1);border:0;border-radius:15px;color:#fff;font-size:14px;font-family:inherit;padding:7px 11px;margin-left:6px}
+#now{display:flex;align-items:center;margin:14px 0}
+#cover{position:relative;width:110px;height:110px;border-radius:14px}
+#meta{min-width:0;flex:1}
+#title,#artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title{font-size:23px;font-weight:600}
+#artist{font-size:18px;color:#9a9aa0;margin-top:4px}
+#controls{display:flex;justify-content:center;align-items:center}
+#controls button{width:72px;height:72px;border:0;border-radius:36px;background:#26262a;margin:0 14px;display:flex;align-items:center;justify-content:center}
+#controls #play{width:88px;height:88px;border-radius:44px;background:#1ed760}
+#controls svg{width:34px;height:34px;fill:#fff}
+#controls #play svg{fill:#000}
+#vol{-webkit-appearance:none;width:100%;height:36px;background:transparent;border:0;padding:0;margin-top:14px}
+#vol::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#3a3a3f}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:16px;background:#fff;margin-top:-12px}
+#vol:disabled{opacity:.3}
+#msg{font-size:15px;color:#ffb340;min-height:20px;margin-top:6px}
+.panel{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.96);padding:30px;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:2}
+.panel.open{display:block}
+.panel .inner{max-width:640px;margin:0 auto}
+.item{display:block;width:100%;text-align:left;background:#1c1c1f;color:#fff;border:0;border-radius:12px;padding:16px;margin-top:10px;font-size:19px;font-family:inherit}
+.item.go{background:#1ed760;color:#000;text-align:center;font-weight:600}
+label{display:block;margin-top:22px;font-size:15px;color:#9a9aa0}
+input,textarea{width:100%;background:#1c1c1f;color:#fff;border:1px solid #3a3a3f;border-radius:10px;padding:12px;font-size:16px;margin-top:6px;font-family:inherit}
+#dateRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px}
+#lamp{display:none;align-items:center;margin-top:10px}
+#lamp.ready{display:flex}
+#lamp button{margin-right:10px}
+#lampMsg{font-size:14px;color:#c9c9cf}
+#bTimer,#lamp button{margin-top:4px;background:#26262a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:18px;font-family:inherit}
+#hint{font-size:19px;margin-top:8px}
+#fav{margin-top:12px;text-align:center;flex:none;padding:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer{text-align:center;background:#000}
+#left{font-size:26vh;font-weight:200;font-variant-numeric:tabular-nums}
+#zone{font-size:30px;margin-bottom:24px}
+#timer .item{max-width:320px;margin:0 auto}
+@media (orientation:portrait){
+ #app{grid-template-columns:1fr;grid-template-rows:auto;align-content:start}
+ #time{font-size:20vw}
+ #news{min-height:480px}
+}
+/* iPad: feste Seite ohne Verschieben (nur mit Klasse "locked") */
+html.locked,html.locked body{position:fixed;top:0;left:0;width:100%;height:100%;min-height:0;overflow:hidden}
+html.locked #app{min-height:0;grid-template-rows:auto minmax(0,1fr)}
+html.locked #player{overflow-y:auto;-webkit-overflow-scrolling:touch}
+html.locked #news{min-height:0}
+html.locked #player>*{flex-shrink:0}
+@media (orientation:portrait) and (min-width:700px){
+ html.locked #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+ html.locked #player,html.locked #news{grid-column:1 / 3}
+ html.locked #time{font-size:11vw}
+ html.locked .card{padding:14px}
+ html.locked #bTimer,html.locked #lamp button{font-size:15px;padding:9px 11px;white-space:nowrap}
+ html.locked #lamp{margin-top:2px}
+ html.locked #now{margin:8px 0}
+ html.locked #coverBox,html.locked #cover{width:80px;height:80px}
+ html.locked #coverBox span{line-height:80px;font-size:36px}
+ html.locked #progress{margin-bottom:8px}
+ html.locked #controls button{width:60px;height:60px}
+ html.locked #controls #play{width:72px;height:72px}
+ html.locked #vol{margin-top:4px}
+ html.locked #fav{margin-top:4px;padding:10px}
+ html.locked #msg{margin-top:0;min-height:16px}
+ html.locked .cap{padding:40px 18px 28px}
+ html.locked .cap p{display:none}
+}
+@media (orientation:landscape) and (max-height:730px){
+ html.locked #app{grid-gap:8px;padding:8px}
+ html.locked .card{padding:12px}
+ html.locked #time{font-size:8vw}
+ html.locked #days{margin-top:6px}
+ html.locked #now{margin:6px 0}
+ html.locked #coverBox,html.locked #cover{width:88px;height:88px}
+ html.locked #coverBox span{line-height:88px;font-size:40px}
+ html.locked #progress{margin-bottom:8px}
+ html.locked #controls button{width:62px;height:62px}
+ html.locked #controls #play{width:74px;height:74px}
+ html.locked #vol{margin-top:6px}
+ html.locked #fav{margin-top:6px;padding:10px}
+ html.locked #msg{margin-top:2px}
+}
+#dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:#000;opacity:0;pointer-events:none;cursor:pointer;transition:opacity 1s}
+#dim.on{opacity:.65;pointer-events:auto}
+body.night #dim.on{opacity:.82}
+</style>
+</head>
+<body>
+<div id="dim"></div>
+<div id="app">
+  <section class="card" id="clock"><div id="time">--:--</div><div id="dateRow"><div id="date"></div><button id="bTimer">⏱ Zähne 2 Min.</button></div>
+    <div id="lamp"><button id="lampOn">💡 Lampe an</button><button id="lampOff">Lampe aus</button><span id="lampMsg"></span></div></section>
+  <section class="card">
+    <div class="row"><span id="wIcon"></span><span id="wTemp">--°</span><span id="wText">Wetter lädt …</span></div>
+    <div id="hint"></div>
+    <div id="days"></div>
+  </section>
+  <section class="card" id="player">
+    <img id="backdrop" alt="">
+    <div id="head"><h2 id="device">Spotify</h2><span>
+      <a class="link" id="bApp" href="spotify://">App öffnen</a><button class="link" id="bLists">Playlists</button><button class="link" id="bDevices">Lautsprecher</button><button class="link" id="bSetup">⚙︎</button></span></div>
+    <div id="now"><div id="coverBox"><span>♫</span><img id="cover" alt=""></div><div id="meta"><div id="title">Nichts läuft</div><div id="artist"></div></div></div>
+    <div id="progress"><div id="bar"></div></div>
+    <div id="controls">
+      <button id="prev" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 5h3v14H6zM20 5v14L10 12z"/></svg></button>
+      <button id="play" aria-label="Play oder Pause"><svg viewBox="0 0 24 24"><path id="playPath" d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="next" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+    </div>
+    <input type="range" id="vol" min="0" max="100" value="30" aria-label="Lautstärke" disabled>
+    <button class="item" id="fav">♥ Lieblingsplaylist wählen</button>
+    <div id="msg"></div>
+  </section>
+  <section class="card" id="news">
+    <div class="slide"><img alt=""><div class="cap"><span></span><h3></h3><p></p></div></div>
+    <div class="slide"><img alt=""><div class="cap"><span></span><h3></h3><p></p></div></div>
+    <h2 id="source">Nachrichten</h2><div id="dots"></div>
+  </section>
+</div>
+
+<div class="panel" id="timer"><div id="left">2:00</div><div id="zone"></div><button class="item go" id="stop">Beenden</button></div>
+
+<div class="panel" id="choose"><div class="inner"><h2 id="chooseTitle"></h2><div id="chooseList"></div><button class="item go" data-close>Schließen</button></div></div>
+
+<div class="panel" id="setup"><div class="inner">
+  <h2>Einstellungen</h2>
+  <label>Redirect-URI (so im Spotify-Dashboard eintragen)<input id="redirect" readonly></label>
+  <label>Spotify Client-ID<input id="clientId" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label>
+  <button class="item go" id="bLogin">Bei Spotify anmelden</button>
+  <label>Anmeldung auf ein anderes Gerät übertragen (Code wie ein Passwort behandeln)</label>
+  <button class="item" id="bExport">Code erzeugen (meldet dieses Gerät ab)</button>
+  <textarea id="code" rows="4" placeholder="Hier den Code vom anderen Gerät einfügen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+  <button class="item" id="bImport">Code übernehmen</button>
+  <label>Lampe an: Webhook-Adresse (bleibt nur auf diesem Gerät)<input id="urlOn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>
+  <label>Lampe aus: Webhook-Adresse<input id="urlOff" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>
+  <button class="item" id="bLamp">Lampen-Adressen speichern</button>
+  <button class="item" id="bForget">Lieblingsplaylist neu wählen</button>
+  <div id="setupMsg" style="margin-top:12px;color:#ffb340"></div>
+  <button class="item go" data-close>Schließen</button>
+</div></div>
+
+<script>
+'use strict';
+// Ort für das Wetter (Düsseldorf)
+var LAT = 51.2277, LON = 6.7735;
+var NIGHT_FROM = 22, NIGHT_TO = 6;
+
+function $(id) { return document.getElementById(id); }
+function get(k) { try { return localStorage.getItem('bad_' + k) || ''; } catch (e) { return ''; } }
+function set(k, v) { try { if (v) localStorage.setItem('bad_' + k, v); else localStorage.removeItem('bad_' + k); } catch (e) {} }
+function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+
+/* ---------- Uhr ---------- */
+function tick() {
+  var d = new Date();
+  $('time').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  var h = d.getHours();
+  var cls = h >= NIGHT_FROM || h < NIGHT_TO ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'evening';
+  if (document.body.className !== cls) document.body.className = cls;
+}
+
+/* ---------- Wetter (Open-Meteo, ohne Schlüssel) ---------- */
+function sky(c) {
+  if (c === 0) return ['☀️', 'Klar'];
+  if (c <= 2) return ['🌤', 'Leicht bewölkt'];
+  if (c === 3) return ['☁️', 'Bedeckt'];
+  if (c <= 48) return ['🌫', 'Nebel'];
+  if (c <= 57) return ['🌦', 'Niesel'];
+  if (c <= 67) return ['🌧', 'Regen'];
+  if (c <= 77) return ['🌨', 'Schnee'];
+  if (c <= 82) return ['🌧', 'Schauer'];
+  if (c <= 86) return ['🌨', 'Schneeschauer'];
+  return ['⛈', 'Gewitter'];
+}
+function umbrella(w) {
+  var h = w.hourly, now = w.current.time.slice(0, 13), from = -1;
+  for (var i = 0; i < h.time.length; i++) if (h.time[i].slice(0, 13) === now) { from = i; break; }
+  if (from < 0) return '';
+  for (var k = from; k < Math.min(from + 12, h.time.length); k++) {
+    if (h.precipitation_probability[k] >= 50 && h.precipitation[k] >= 0.1) {
+      var day = h.time[k].slice(0, 10) === w.current.time.slice(0, 10) ? '' : 'morgen ';
+      var when = k === from ? 'jetzt' : day + 'ab ' + Number(h.time[k].slice(11, 13)) + ' Uhr';
+      return '☂️ Schirm mitnehmen: ' + when + ' Niederschlag';
+    }
+  }
+  return '👍 Kein Schirm nötig (nächste 12 Std.)';
+}
+async function weather() {
+  try {
+    var r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,weather_code&hourly=precipitation_probability,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=4');
+    if (!r.ok) throw new Error(r.status);
+    var w = await r.json();
+    var s = sky(w.current.weather_code), d = w.daily;
+    $('wIcon').textContent = s[0];
+    $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
+    $('wText').textContent = s[1];
+    $('hint').textContent = umbrella(w);
+    $('days').innerHTML = '';
+    d.time.forEach(function (day, i) {
+      var box = el('div');
+      var name = i === 0 ? 'Heute' : new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short' });
+      box.appendChild(el('div', name));
+      box.appendChild(el('div', sky(d.weather_code[i])[0]));
+      box.appendChild(el('div', Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°'));
+      $('days').appendChild(box);
+    });
+  } catch (e) { $('wText').textContent = 'Wetter gerade nicht erreichbar'; }
+}
+
+/* ---------- Nachrichten: Tagesschau, sonst RSS über rss2json ---------- */
+function pickImage(n) {
+  var t = n.teaserImage || {}, v = t.imageVariants || t;
+  return v['16x9-960'] || v['16x9-640'] || v['16x9-1280'] || v['16x9-512'] || v['1x1-840'] || '';
+}
+async function fromApi() {
+  var r = await fetch('https://www.tagesschau.de/api2u/homepage/');
+  if (!r.ok) throw new Error(r.status);
+  var j = await r.json();
+  return j.news.filter(function (n) { return n.title; }).map(function (n) {
+    return { t: n.title, s: n.firstSentence || '', k: n.topline || '', i: pickImage(n) };
+  });
+}
+async function fromRss() {
+  var r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.tagesschau.de/index~rss2.xml'));
+  var j = await r.json();
+  if (j.status !== 'ok') throw new Error('rss');
+  return j.items.map(function (n) {
+    var parse = function (html) { return new DOMParser().parseFromString(html || '', 'text/html'); };
+    var img = parse(n.content).querySelector('img');
+    var src = n.thumbnail || (n.enclosure && n.enclosure.link) || (img && img.getAttribute('src')) || '';
+    return { t: n.title, s: (parse(n.description).body.textContent || '').trim(), k: '', i: src };
+  });
+}
+var stories = [], current = 0, layer = 0, slideTimer = null;
+function slide(i) {
+  if (!stories.length) return;
+  current = (i + stories.length) % stories.length;
+  layer = 1 - layer;
+  var boxes = document.querySelectorAll('.slide'), box = boxes[layer], n = stories[current];
+  var img = box.querySelector('img');
+  img.style.visibility = 'hidden';
+  img.onload = function () { img.style.visibility = 'visible'; };
+  if (n.i.indexOf('https://') === 0) img.src = n.i; else img.removeAttribute('src');
+  box.querySelector('span').textContent = n.k;
+  box.querySelector('h3').textContent = n.t;
+  box.querySelector('p').textContent = n.s;
+  box.classList.add('on');
+  boxes[1 - layer].classList.remove('on');
+  Array.prototype.forEach.call($('dots').children, function (d, k) { d.classList.toggle('on', k === current); });
+  clearTimeout(slideTimer);
+  slideTimer = setTimeout(function () { slide(current + 1); }, 10000);
+}
+var touchX = null;
+$('news').addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+$('news').addEventListener('touchend', function (e) {
+  var dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) { e.preventDefault(); slide(current + (dx < 0 ? 1 : -1)); }
+});
+$('news').addEventListener('click', function () { slide(current + 1); });
+async function news() {
+  var items;
+  try { items = await fromApi(); }
+  catch (e) { try { items = await fromRss(); } catch (e2) { $('source').textContent = 'Nachrichten gerade nicht erreichbar'; return; } }
+  $('source').textContent = 'tagesschau.de';
+  stories = items.slice(0, 8);
+  $('dots').innerHTML = '';
+  stories.forEach(function () { $('dots').appendChild(el('i')); });
+  slide(0);
+}
+
+/* ---------- Spotify: Anmeldung (PKCE) ---------- */
+var REDIRECT = location.origin + location.pathname;
+var access = '', accessUntil = 0, refreshing = null;
+
+function b64url(buf) {
+  return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function random() { return b64url(crypto.getRandomValues(new Uint8Array(48))); }
+
+async function login() {
+  var id = $('clientId').value.trim();
+  if (!id) { $('setupMsg').textContent = 'Bitte erst die Client-ID eintragen.'; return; }
+  set('client', id);
+  var verifier = random(), state = random();
+  set('verifier', verifier); set('state', state);
+  var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    client_id: id, response_type: 'code', redirect_uri: REDIRECT, state: state,
+    scope: 'user-read-playback-state user-modify-playback-state playlist-read-private',
+    code_challenge_method: 'S256', code_challenge: b64url(hash)
+  }).toString();
+}
+async function token(params) {
+  var r = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(params).toString()
+  });
+  var j = await r.json();
+  if (!r.ok) { var err = new Error(j.error || r.status); err.code = j.error; throw err; }
+  access = j.access_token;
+  accessUntil = Date.now() + (j.expires_in - 60) * 1000;
+  if (j.refresh_token) set('refresh', j.refresh_token);
+}
+async function finishLogin() {
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  if (!code && !q.get('error')) return;
+  history.replaceState(null, '', REDIRECT);
+  if (!code || q.get('state') !== get('state')) { say('Anmeldung abgebrochen.'); return; }
+  try {
+    await token({ client_id: get('client'), grant_type: 'authorization_code', code: code, redirect_uri: REDIRECT, code_verifier: get('verifier') });
+    set('since', String(Date.now()));
+  } catch (e) { say('Anmeldung fehlgeschlagen: ' + e.message); }
+  set('verifier', ''); set('state', '');
+}
+function refresh() {
+  if (!refreshing) {
+    refreshing = token({ client_id: get('client'), grant_type: 'refresh_token', refresh_token: get('refresh') })
+      .catch(function (e) {
+        if (e.code === 'invalid_grant') { set('refresh', ''); access = ''; say('Spotify-Anmeldung abgelaufen. Bitte unter ⚙︎ neu anmelden.'); }
+        throw e;
+      })
+      .then(function () { refreshing = null; }, function (e) { refreshing = null; throw e; });
+  }
+  return refreshing;
+}
+
+/* ---------- Spotify: Steuerung ---------- */
+var state = null, volBusy = false;
+
+function say(t) { $('msg').textContent = t || ''; }
+
+async function api(method, path, body) {
+  if (!get('refresh')) throw new Error('Noch nicht angemeldet. Tippe auf ⚙︎.');
+  if (!access || Date.now() > accessUntil) await refresh();
+  var r = await fetch('https://api.spotify.com/v1' + path, {
+    method: method,
+    headers: { 'Authorization': 'Bearer ' + access, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (r.status === 401) { access = ''; throw new Error('Sitzung erneuert, bitte nochmal tippen.'); }
+  if (r.status === 404) throw new Error('Kein aktiver Lautsprecher. Wähle einen unter „Lautsprecher“.');
+  if (r.status === 429) throw new Error('Zu viele Anfragen, kurz warten.');
+  if (!r.ok) throw new Error('Spotify lehnt das ab (' + r.status + ').');
+  var text = await r.text();
+  try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
+}
+
+function show() {
+  var item = state && state.item, dev = state && state.device;
+  $('device').textContent = dev ? dev.name : 'Spotify';
+  $('title').textContent = item ? item.name : 'Nichts läuft';
+  $('artist').textContent = !item ? '' : item.artists ? item.artists.map(function (a) { return a.name; }).join(', ') : (item.show ? item.show.name : '');
+  var images = item ? (item.album ? item.album.images : item.images) : null;
+  var src = images && images.length ? images[Math.min(1, images.length - 1)].url : '';
+  if (src) { if ($('cover').getAttribute('src') !== src) $('cover').src = src; $('cover').style.visibility = 'visible'; }
+  else { $('cover').removeAttribute('src'); $('cover').style.visibility = 'hidden'; }
+  if (src) { if ($('backdrop').getAttribute('src') !== src) $('backdrop').src = src; $('backdrop').style.visibility = 'visible'; }
+  else { $('backdrop').removeAttribute('src'); $('backdrop').style.visibility = 'hidden'; }
+  $('bar').style.width = item && item.duration_ms ? Math.min(100, 100 * (state.progress_ms || 0) / item.duration_ms) + '%' : '0';
+  $('playPath').setAttribute('d', state && state.is_playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z');
+  var canVol = !!(dev && dev.supports_volume !== false && dev.volume_percent !== null);
+  $('vol').disabled = !canVol;
+  if (canVol && !volBusy) $('vol').value = dev.volume_percent;
+}
+
+async function poll() {
+  if (!get('refresh') || document.hidden) return;
+  try { state = await api('GET', '/me/player?additional_types=episode'); show(); }
+  catch (e) { say(e.message); }
+}
+
+async function act(fn) {
+  say('');
+  try { await fn(); setTimeout(poll, 700); }
+  catch (e) { say(e.message); }
+}
+
+async function devices() { return (await api('GET', '/me/player/devices')).devices; }
+
+async function start(body) {
+  var path = '/me/player/play';
+  if (!state || !state.device) {
+    var all = await devices();
+    var d = all.filter(function (x) { return x.name === get('speaker'); })[0];
+    if (!d) throw new Error('Wähle zuerst einen Lautsprecher.');
+    path += '?device_id=' + encodeURIComponent(d.id);
+  }
+  await api('PUT', path, body);
+}
+
+function choose(title, rows, empty) {
+  $('chooseTitle').textContent = title;
+  $('chooseList').innerHTML = '';
+  if (!rows.length) $('chooseList').appendChild(el('p', empty));
+  rows.forEach(function (row) {
+    var b = el('button', row.name, 'item');
+    b.onclick = function () { $('choose').classList.remove('open'); act(row.run); };
+    $('chooseList').appendChild(b);
+  });
+  $('choose').classList.add('open');
+}
+
+$('play').onclick = function () {
+  act(function () { return state && state.is_playing ? api('PUT', '/me/player/pause') : start(); });
+};
+$('next').onclick = function () { act(function () { return api('POST', '/me/player/next'); }); };
+$('prev').onclick = function () { act(function () { return api('POST', '/me/player/previous'); }); };
+$('vol').oninput = function () { volBusy = true; };
+$('vol').onchange = function () {
+  var v = $('vol').value;
+  act(function () { return api('PUT', '/me/player/volume?volume_percent=' + v); }).then(function () {
+    setTimeout(function () { volBusy = false; }, 1500);
+  });
+};
+$('bDevices').onclick = function () {
+  act(async function () {
+    var all = await devices();
+    choose('Lautsprecher', all.map(function (d) {
+      return { name: d.name + (d.is_active ? '  ✓' : ''), run: function () {
+        set('speaker', d.name);
+        return api('PUT', '/me/player', { device_ids: [d.id], play: true });
+      } };
+    }), 'Kein Lautsprecher sichtbar. Sag „Hey Google, spiel Spotify“ und versuch es erneut.');
+  });
+};
+$('bLists').onclick = function () {
+  act(async function () {
+    var j = await api('GET', '/me/playlists?limit=30');
+    choose('Playlists', j.items.filter(Boolean).map(function (p) {
+      return { name: p.name, run: function () { return start({ context_uri: p.uri }); } };
+    }), 'Keine Playlists gefunden.');
+  });
+};
+
+/* ---------- Lieblingsplaylist ---------- */
+function favLabel() { $('fav').textContent = get('favUri') ? '♥ ' + get('favName') : '♥ Lieblingsplaylist wählen'; }
+async function playFav(uri) {
+  if (!get('speaker')) throw new Error('Wähle zuerst unter „Lautsprecher“ deinen Badlautsprecher.');
+  var d = (await devices()).filter(function (x) { return x.name === get('speaker'); })[0];
+  if (!d) throw new Error(get('speaker') + ' ist nicht sichtbar. Sag „Hey Google, spiel Spotify“.');
+  await api('PUT', '/me/player/play?device_id=' + encodeURIComponent(d.id), { context_uri: uri });
+}
+$('fav').onclick = function () {
+  act(async function () {
+    if (get('favUri')) return playFav(get('favUri'));
+    var j = await api('GET', '/me/playlists?limit=30');
+    choose('Lieblingsplaylist wählen', j.items.filter(Boolean).map(function (p) {
+      return { name: p.name, run: function () { set('favUri', p.uri); set('favName', p.name); favLabel(); return playFav(p.uri); } };
+    }), 'Keine Playlists gefunden.');
+  });
+};
+$('bForget').onclick = function () { set('favUri', ''); set('favName', ''); favLabel(); $('setupMsg').textContent = 'Zurückgesetzt.'; };
+favLabel();
+
+/* ---------- Lampe (Webhook) ---------- */
+function lampReady() { $('lamp').classList.toggle('ready', !!(get('urlOn') && get('urlOff'))); }
+async function lamp(key) {
+  $('lampMsg').textContent = '…';
+  try {
+    // no-cors: Der Aufruf wird gesendet, die Antwort kann die Seite nicht lesen.
+    await fetch(get(key), { method: 'POST', mode: 'no-cors' });
+    $('lampMsg').textContent = 'Gesendet';
+  } catch (e) { $('lampMsg').textContent = 'Keine Verbindung'; }
+  setTimeout(function () { $('lampMsg').textContent = ''; }, 4000);
+}
+$('lampOn').onclick = function () { lamp('urlOn'); };
+$('lampOff').onclick = function () { lamp('urlOff'); };
+$('bLamp').onclick = function () {
+  var on = $('urlOn').value.trim(), off = $('urlOff').value.trim();
+  if ((on && on.indexOf('https://') !== 0) || (off && off.indexOf('https://') !== 0)) { $('setupMsg').textContent = 'Die Adressen müssen mit https:// beginnen.'; return; }
+  set('urlOn', on); set('urlOff', off); lampReady();
+  $('setupMsg').textContent = 'Gespeichert.';
+};
+lampReady();
+
+/* ---------- Zahnputz-Timer ---------- */
+var ZONES = ['Oben links', 'Oben rechts', 'Unten rechts', 'Unten links'];
+var timerId = null, audio = null, lastZone = 0;
+function beep(times) {
+  if (!audio) return;
+  for (var i = 0; i < times; i++) {
+    var o = audio.createOscillator(), t = audio.currentTime + i * 0.3;
+    o.frequency.value = 880; o.connect(audio.destination); o.start(t); o.stop(t + 0.15);
+  }
+}
+function stopTimer() { clearInterval(timerId); timerId = null; $('timer').classList.remove('open'); }
+$('bTimer').onclick = function () {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (AC && !audio) audio = new AC();
+  if (audio && audio.resume) audio.resume();
+  var end = Date.now() + 120000;
+  lastZone = 0;
+  function step() {
+    var left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    var zone = Math.min(3, Math.floor((120 - left) / 30));
+    $('left').textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    $('zone').textContent = left ? ZONES[zone] : 'Fertig ✨';
+    if (left && zone !== lastZone) { lastZone = zone; beep(1); }
+    if (!left) { clearInterval(timerId); beep(3); timerId = setTimeout(stopTimer, 5000); }
+  }
+  clearInterval(timerId);
+  $('timer').classList.add('open');
+  step();
+  timerId = setInterval(step, 250);
+};
+$('stop').onclick = stopTimer;
+
+/* ---------- Einstellungen ---------- */
+$('bSetup').onclick = function () {
+  $('redirect').value = REDIRECT;
+  $('clientId').value = get('client');
+  $('urlOn').value = get('urlOn'); $('urlOff').value = get('urlOff');
+  $('code').value = ''; $('setupMsg').textContent = get('refresh') ? 'Angemeldet.' : '';
+  $('setup').classList.add('open');
+};
+$('bLogin').onclick = function () { login().catch(function (e) { $('setupMsg').textContent = 'Fehler: ' + e.message; }); };
+$('bExport').onclick = function () {
+  if (!get('refresh')) { $('setupMsg').textContent = 'Hier ist niemand angemeldet.'; return; }
+  $('code').value = btoa(JSON.stringify({ c: get('client'), r: get('refresh'), s: get('since') }));
+  set('refresh', ''); access = '';
+  $('code').select();
+  $('setupMsg').textContent = 'Code kopieren und auf dem iPad einfügen.';
+};
+$('bImport').onclick = async function () {
+  try {
+    var d = JSON.parse(atob($('code').value.trim()));
+    if (!d.c || !d.r) throw new Error('unvollständig');
+    set('client', d.c); set('refresh', d.r); set('since', d.s); access = '';
+    await refresh();
+    $('code').value = ''; $('setup').classList.remove('open'); say(''); poll();
+  } catch (e) { $('setupMsg').textContent = 'Code ungültig oder schon benutzt.'; }
+};
+Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
+  b.onclick = function () { b.closest('.panel').classList.remove('open'); };
+});
+
+/* ---------- Seite auf dem iPad fixieren ---------- */
+function fit() {
+  // Handys sind zu klein dafür, dort darf weiter gescrollt werden.
+  var lock = Math.min(window.innerWidth, window.innerHeight) >= 600;
+  document.documentElement.classList.toggle('locked', lock);
+  $('app').style.height = lock ? window.innerHeight + 'px' : '';
+  if (lock) window.scrollTo(0, 0);
+}
+document.addEventListener('touchmove', function (e) {
+  if (!document.documentElement.classList.contains('locked')) return;
+  if (e.target.type === 'range' || e.target.closest('.panel')) return;
+  var player = e.target.closest('#player');
+  if (player && player.scrollHeight > player.clientHeight + 1) return;
+  e.preventDefault();
+}, { passive: false });
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+fit();
+
+/* ---------- Abdunkeln nach 10 Minuten ohne Berührung ---------- */
+var DIM_AFTER = 10 * 60 * 1000, lastTouch = Date.now();
+function checkDim() { $('dim').classList.toggle('on', Date.now() - lastTouch >= DIM_AFTER); }
+function stayBright() { if (!$('dim').classList.contains('on')) lastTouch = Date.now(); }
+['touchstart', 'click', 'input'].forEach(function (type) { document.addEventListener(type, stayBright, true); });
+// Die erste Berührung im abgedunkelten Zustand weckt nur auf und löst nichts aus.
+$('dim').onclick = function () { lastTouch = Date.now(); checkDim(); };
+setInterval(checkDim, 5000);
+
+/* ---------- Start ---------- */
+function all() { tick(); weather(); news(); poll(); }
+finishLogin().then(all, all);
+show();
+setInterval(tick, 5000);
+setInterval(poll, 5000);
+setInterval(weather, 15 * 60 * 1000);
+setInterval(news, 15 * 60 * 1000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastTouch = Date.now(); checkDim(); all(); } });
+if (!get('refresh')) say('Für Musik einmal unter ⚙︎ anmelden.');
+</script>
+</body>
+</html>
