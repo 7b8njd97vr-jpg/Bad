@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bad">
 <title>Bad-Display</title>
 <style>
@@ -19,7 +19,10 @@ html,body{min-height:100%;background:#0b0f1c;color:#f2f2f2;font-family:-apple-sy
 #time{font-size:10vw;font-weight:200;text-shadow:0 4px 24px rgba(0,0,0,.35);line-height:1;font-variant-numeric:tabular-nums}
 #date{font-size:22px;color:#9a9aa0;margin:4px 12px 0 0}
 .row{display:flex;align-items:center}
-#wIcon{font-size:54px;margin-right:14px}
+#wIcon{width:72px;height:72px;margin:-6px 10px -6px 0;flex:none}
+#wIcon svg{width:100%;height:100%;display:block}
+.mini svg{width:36px;height:36px;display:block;margin:0 auto}
+.suntime{white-space:pre-line;font-size:13px;line-height:1.35;color:#ffc774;margin-top:2px}
 #wTemp{font-size:54px;font-weight:300;margin-right:14px}
 #wText{font-size:19px;color:#9a9aa0}
 #days{display:flex;margin-top:12px;font-size:17px;text-align:center}
@@ -70,11 +73,23 @@ h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#9a9aa0;font
 label{display:block;margin-top:22px;font-size:15px;color:#9a9aa0}
 input,textarea{width:100%;background:#1c1c1f;color:#fff;border:1px solid #3a3a3f;border-radius:10px;padding:12px;font-size:16px;margin-top:6px;font-family:inherit}
 #dateRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px}
-#lamp{display:none;align-items:center;margin-top:10px}
+#tools{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}
+#lamp{display:none}
 #lamp.ready{display:flex}
-#lamp button{margin-right:10px}
+.ib{width:58px;height:58px;flex:none;border:0;border-radius:18px;background:rgba(255,255,255,.1);margin:4px 10px 0 0;display:flex;align-items:center;justify-content:center}
+.ib:active{background:rgba(255,255,255,.3)}
+.ib svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:rgba(255,204,51,.2)}
+.ib.on svg{stroke:#ffd54a}
+.ib.on svg path:first-child{fill:#ffd54a}
+.ib.off svg{stroke:#8e8e96}
 #lampMsg{font-size:14px;color:#c9c9cf}
-#bTimer,#lamp button{margin-top:4px;background:#26262a;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:18px;font-family:inherit}
+#bright{display:flex;align-items:center;flex:1;min-width:130px;margin-top:4px}
+#bright svg{width:24px;height:24px;flex:none;fill:none;stroke:#c9c9cf;stroke-width:1.8;stroke-linecap:round;margin-right:8px}
+#light{-webkit-appearance:none;width:100%;height:36px;background:transparent;border:0;padding:0;margin:0}
+#light::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+#light::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:#fff;margin-top:-11px}
+#shade{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;background:#000;opacity:0;pointer-events:none}
 #hint{font-size:19px;margin-top:8px}
 #fav{margin-top:12px;text-align:center;flex:none;padding:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #timer{text-align:center;background:#000}
@@ -97,8 +112,7 @@ html.locked #player>*{flex-shrink:0}
  html.locked #player,html.locked #news{grid-column:1 / 3}
  html.locked #time{font-size:11vw}
  html.locked .card{padding:14px}
- html.locked #bTimer,html.locked #lamp button{font-size:15px;padding:9px 11px;white-space:nowrap}
- html.locked #lamp{margin-top:2px}
+ html.locked .ib{width:52px;height:52px;margin-right:8px}
  html.locked #now{margin:8px 0}
  html.locked #coverBox,html.locked #cover{width:80px;height:80px}
  html.locked #coverBox span{line-height:80px;font-size:36px}
@@ -129,13 +143,44 @@ html.locked #player>*{flex-shrink:0}
 #dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:3;background:#000;opacity:0;pointer-events:none;cursor:pointer;transition:opacity 1s}
 #dim.on{opacity:.65;pointer-events:auto}
 body.night #dim.on{opacity:.82}
+html.locked #msg{min-height:0;margin-top:2px}
+@media (orientation:landscape){
+ html.standalone.locked #coverBox,html.standalone.locked #cover{width:92px;height:92px}
+ html.standalone.locked #coverBox span{line-height:92px}
+}
+/* als Home-Bildschirm-App: Platz für die durchsichtige Statusleiste */
+html.standalone #app,html.standalone.locked #app{padding-top:24px}
+/* Auswahl als Pop-up mit Kacheln */
+#choose,#choose.open{padding:0;background:rgba(0,0,0,.72);cursor:pointer}
+#sheet{position:absolute;top:6%;bottom:6%;left:5%;right:5%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;background:#181818;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:default}
+#sheetHead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #2c2c2e;flex:none}
+#chooseTitle{font-size:20px;color:#fff;text-transform:none;letter-spacing:0}
+#close{background:#fff;color:#000;border:0;border-radius:22px;padding:12px 18px;font-size:16px;font-weight:600;font-family:inherit;flex:none}
+#sheetBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px}
+#chooseList{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:14px}
+#chooseList p{grid-column:1 / -1}
+.tile{background:#242424;border:0;border-radius:14px;padding:10px;color:#fff;font-family:inherit;text-align:left;min-width:0;display:block}
+.tile:active{background:#333}
+.tile .pic{display:block;position:relative;padding-top:100%;border-radius:8px;background:linear-gradient(135deg,#3a3a40,#232326)}
+.tile .pic span{position:absolute;top:50%;left:0;right:0;margin-top:-24px;line-height:48px;text-align:center;font-size:42px;color:#b3b3b3}
+.tile .pic img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:8px}
+.tile .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:600;line-height:1.3;height:39px;margin-top:8px}
+.tile.active{box-shadow:0 0 0 2px #1ed760}
 </style>
 </head>
 <body>
 <div id="dim"></div>
+<div id="shade"></div>
 <div id="app">
-  <section class="card" id="clock"><div id="time">--:--</div><div id="dateRow"><div id="date"></div><button id="bTimer">⏱ Zähne 2 Min.</button></div>
-    <div id="lamp"><button id="lampOn">💡 Lampe an</button><button id="lampOff">Lampe aus</button><span id="lampMsg"></span></div></section>
+  <section class="card" id="clock"><div id="time">--:--</div><div id="dateRow"><div id="date"></div><span id="lampMsg"></span></div>
+    <div id="tools">
+      <div id="lamp">
+        <button class="ib on" id="lampOn" aria-label="Lampe an"><svg viewBox="0 0 24 24"><path d="M12 6a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.4V18h5v-.6c0-.5.3-1 .7-1.4A5.5 5.5 0 0 0 12 6z"/><path d="M9.8 19.5h4.4M10.5 22h3"/><path class="ray" d="M12 1v2.4M4.2 4.2l1.7 1.7M19.8 4.2l-1.7 1.7M2 11.5h2.4M19.6 11.5H22"/></svg></button>
+        <button class="ib off" id="lampOff" aria-label="Lampe aus"><svg viewBox="0 0 24 24"><path d="M12 6a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.4V18h5v-.6c0-.5.3-1 .7-1.4A5.5 5.5 0 0 0 12 6z"/><path d="M9.8 19.5h4.4M10.5 22h3"/></svg></button>
+      </div>
+      <button class="ib" id="bTimer" aria-label="Zähneputzen, 2 Minuten"><svg viewBox="0 0 24 24"><path d="M3 15.5h18a1 1 0 0 1 0 4H9l-6-1.5z"/><path d="M13 15V9.5M15.7 15V9.5M18.4 15V9.5M21 15V9.5"/></svg></button>
+      <label id="bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><input type="range" id="light" min="20" max="100" value="100" aria-label="Helligkeit"></label>
+    </div></section>
   <section class="card">
     <div class="row"><span id="wIcon"></span><span id="wTemp">--°</span><span id="wText">Wetter lädt …</span></div>
     <div id="hint"></div>
@@ -165,7 +210,10 @@ body.night #dim.on{opacity:.82}
 
 <div class="panel" id="timer"><div id="left">2:00</div><div id="zone"></div><button class="item go" id="stop">Beenden</button></div>
 
-<div class="panel" id="choose"><div class="inner"><h2 id="chooseTitle"></h2><div id="chooseList"></div><button class="item go" data-close>Schließen</button></div></div>
+<div class="panel" id="choose"><div id="sheet">
+  <div id="sheetHead"><h2 id="chooseTitle"></h2><button id="close" data-close>✕ Schließen</button></div>
+  <div id="sheetBody"><div id="chooseList"></div></div>
+</div></div>
 
 <div class="panel" id="setup"><div class="inner">
   <h2>Einstellungen</h2>
@@ -207,16 +255,44 @@ function tick() {
 
 /* ---------- Wetter (Open-Meteo, ohne Schlüssel) ---------- */
 function sky(c) {
-  if (c === 0) return ['☀️', 'Klar'];
-  if (c <= 2) return ['🌤', 'Leicht bewölkt'];
-  if (c === 3) return ['☁️', 'Bedeckt'];
-  if (c <= 48) return ['🌫', 'Nebel'];
-  if (c <= 57) return ['🌦', 'Niesel'];
-  if (c <= 67) return ['🌧', 'Regen'];
-  if (c <= 77) return ['🌨', 'Schnee'];
-  if (c <= 82) return ['🌧', 'Schauer'];
-  if (c <= 86) return ['🌨', 'Schneeschauer'];
-  return ['⛈', 'Gewitter'];
+  if (c === 0) return ['clear', 'Klar'];
+  if (c <= 2) return ['partly', 'Leicht bewölkt'];
+  if (c === 3) return ['cloud', 'Bedeckt'];
+  if (c <= 48) return ['fog', 'Nebel'];
+  if (c <= 57) return ['rain', 'Niesel'];
+  if (c <= 67) return ['rain', 'Regen'];
+  if (c <= 77) return ['snow', 'Schnee'];
+  if (c <= 82) return ['rain', 'Schauer'];
+  if (c <= 86) return ['snow', 'Schneeschauer'];
+  return ['storm', 'Gewitter'];
+}
+/* Animierte Wettersymbole (SVG-Animationen, laufen auch auf altem Safari) */
+function anim(type, from, to, dur, begin) {
+  return '<animateTransform attributeName="transform" type="' + type + '" values="' + from + ';' + to + '" dur="' + dur + 's" begin="' + (begin || 0) + 's" repeatCount="indefinite"/>';
+}
+function icon(kind, day) {
+  var sun = '<g><circle cx="32" cy="32" r="12" fill="#ffd54a"/><path stroke="#ffd54a" stroke-width="4" stroke-linecap="round" d="M32 8v7M32 49v7M8 32h7M49 32h7M15 15l5 5M44 44l5 5M15 49l5-5M44 20l5-5"/>' + anim('rotate', '0 32 32', '360 32 32', 18) + '</g>';
+  var moon = '<g><path fill="#dfe6ff" d="M38 12a20 20 0 1 0 14 32 17 17 0 0 1-14-32z"/>' + anim('rotate', '-6 32 32;6 32 32', '-6 32 32', 7) + '</g>';
+  var star = day === false ? moon : sun;
+  var cloud = function (fill) {
+    return '<g><path fill="' + fill + '" d="M18 46a10 10 0 0 1 1-20 14 14 0 0 1 27-2 11 11 0 0 1 1 22z"/>' + anim('translate', '-2 0;3 0', '-2 0', 6) + '</g>';
+  };
+  var drops = function (snow) {
+    return [22, 32, 42].map(function (x, i) {
+      var shape = snow ? '<circle cx="' + x + '" cy="50" r="2.6" fill="#fff"/>' : '<path d="M' + x + ' 48l-2 6" stroke="#6fc3ff" stroke-width="3" stroke-linecap="round"/>';
+      return '<g>' + shape + anim('translate', '0 -2', '0 9', snow ? 2.4 : 1, i * (snow ? 0.7 : 0.3)) + '</g>';
+    }).join('');
+  };
+  var body;
+  if (kind === 'clear') body = star;
+  else if (kind === 'partly') body = '<g transform="translate(8 -6) scale(.8)">' + star + '</g>' + cloud('#e8ecf4');
+  else if (kind === 'cloud') body = '<g transform="translate(10 -6) scale(.8)">' + cloud('#8d96a8') + '</g>' + cloud('#e8ecf4');
+  else if (kind === 'fog') body = [22, 32, 42].map(function (y, i) {
+    return '<g><path d="M12 ' + y + 'h40" stroke="#c4cad6" stroke-width="5" stroke-linecap="round"/>' + anim('translate', '-5 0;5 0', '-5 0', 4 + i) + '</g>';
+  }).join('');
+  else if (kind === 'storm') body = cloud('#8d96a8') + '<path fill="#ffd54a" d="M33 40l-9 14h7l-3 10 12-16h-7l4-8z"><animate attributeName="opacity" values="1;1;.15;1;.15;1" dur="3s" repeatCount="indefinite"/></path>';
+  else body = cloud(kind === 'snow' ? '#e8ecf4' : '#aab3c5') + drops(kind === 'snow');
+  return '<svg viewBox="0 0 64 64">' + body + '</svg>';
 }
 function umbrella(w) {
   var h = w.hourly, now = w.current.time.slice(0, 13), from = -1;
@@ -234,11 +310,11 @@ function umbrella(w) {
 async function weather() {
   try {
     var r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=temperature_2m,weather_code&hourly=precipitation_probability,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=4');
+      '&current=temperature_2m,weather_code,is_day&hourly=precipitation_probability,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=4');
     if (!r.ok) throw new Error(r.status);
     var w = await r.json();
     var s = sky(w.current.weather_code), d = w.daily;
-    $('wIcon').textContent = s[0];
+    $('wIcon').innerHTML = icon(s[0], w.current.is_day !== 0);
     $('wTemp').textContent = Math.round(w.current.temperature_2m) + '°';
     $('wText').textContent = s[1];
     $('hint').textContent = umbrella(w);
@@ -247,8 +323,11 @@ async function weather() {
       var box = el('div');
       var name = i === 0 ? 'Heute' : new Date(day + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short' });
       box.appendChild(el('div', name));
-      box.appendChild(el('div', sky(d.weather_code[i])[0]));
+      var pic = el('div', '', 'mini');
+      pic.innerHTML = icon(sky(d.weather_code[i])[0], true);
+      box.appendChild(pic);
       box.appendChild(el('div', Math.round(d.temperature_2m_max[i]) + '° / ' + Math.round(d.temperature_2m_min[i]) + '°'));
+      if (d.sunrise && d.sunset) box.appendChild(el('div', '↑ ' + d.sunrise[i].slice(11, 16) + '\n↓ ' + d.sunset[i].slice(11, 16), 'suntime'));
       $('days').appendChild(box);
     });
   } catch (e) { $('wText').textContent = 'Wetter gerade nicht erreichbar'; }
@@ -442,12 +521,25 @@ function choose(title, rows, empty) {
   $('chooseList').innerHTML = '';
   if (!rows.length) $('chooseList').appendChild(el('p', empty));
   rows.forEach(function (row) {
-    var b = el('button', row.name, 'item');
+    var b = el('button', '', row.active ? 'tile active' : 'tile');
+    var pic = el('span', '', 'pic');
+    pic.appendChild(el('span', row.symbol || '♫'));
+    if (row.image) {
+      var img = el('img'); img.alt = ''; img.src = row.image;
+      img.onerror = function () { img.style.display = 'none'; };
+      pic.appendChild(img);
+    }
+    b.appendChild(pic);
+    b.appendChild(el('span', row.name, 'name'));
     b.onclick = function () { $('choose').classList.remove('open'); act(row.run); };
     $('chooseList').appendChild(b);
   });
   $('choose').classList.add('open');
+  $('sheetBody').scrollTop = 0;
 }
+// Antippen neben dem Pop-up schließt es ebenfalls
+$('choose').onclick = function (e) { if (e.target === this) this.classList.remove('open'); };
+function cover(p) { var i = p.images; return i && i.length ? i[Math.min(1, i.length - 1)].url : ''; }
 
 $('play').onclick = function () {
   act(function () { return state && state.is_playing ? api('PUT', '/me/player/pause') : start(); });
@@ -465,7 +557,7 @@ $('bDevices').onclick = function () {
   act(async function () {
     var all = await devices();
     choose('Lautsprecher', all.map(function (d) {
-      return { name: d.name + (d.is_active ? '  ✓' : ''), run: function () {
+      return { name: d.name, active: d.is_active, symbol: '🔊', run: function () {
         set('speaker', d.name);
         return api('PUT', '/me/player', { device_ids: [d.id], play: true });
       } };
@@ -474,9 +566,9 @@ $('bDevices').onclick = function () {
 };
 $('bLists').onclick = function () {
   act(async function () {
-    var j = await api('GET', '/me/playlists?limit=30');
+    var j = await api('GET', '/me/playlists?limit=50');
     choose('Playlists', j.items.filter(Boolean).map(function (p) {
-      return { name: p.name, run: function () { return start({ context_uri: p.uri }); } };
+      return { name: p.name, image: cover(p), run: function () { return start({ context_uri: p.uri }); } };
     }), 'Keine Playlists gefunden.');
   });
 };
@@ -492,9 +584,9 @@ async function playFav(uri) {
 $('fav').onclick = function () {
   act(async function () {
     if (get('favUri')) return playFav(get('favUri'));
-    var j = await api('GET', '/me/playlists?limit=30');
+    var j = await api('GET', '/me/playlists?limit=50');
     choose('Lieblingsplaylist wählen', j.items.filter(Boolean).map(function (p) {
-      return { name: p.name, run: function () { set('favUri', p.uri); set('favName', p.name); favLabel(); return playFav(p.uri); } };
+      return { name: p.name, image: cover(p), active: p.uri === get('favUri'), run: function () { set('favUri', p.uri); set('favName', p.name); favLabel(); return playFav(p.uri); } };
     }), 'Keine Playlists gefunden.');
   });
 };
@@ -521,6 +613,12 @@ $('bLamp').onclick = function () {
   $('setupMsg').textContent = 'Gespeichert.';
 };
 lampReady();
+
+/* ---------- Helligkeit (dunkelt nur den Seiteninhalt ab) ---------- */
+function setLight(v) { $('shade').style.opacity = (100 - v) / 100; }
+$('light').value = get('light') || 100;
+setLight($('light').value);
+$('light').oninput = function () { setLight(this.value); set('light', this.value); };
 
 /* ---------- Zahnputz-Timer ---------- */
 var ZONES = ['Oben links', 'Oben rechts', 'Unten rechts', 'Unten links'];
@@ -610,6 +708,8 @@ function stayBright() { if (!$('dim').classList.contains('on')) lastTouch = Date
 // Die erste Berührung im abgedunkelten Zustand weckt nur auf und löst nichts aus.
 $('dim').onclick = function () { lastTouch = Date.now(); checkDim(); };
 setInterval(checkDim, 5000);
+
+if (navigator.standalone) document.documentElement.classList.add('standalone');
 
 /* ---------- Start ---------- */
 function all() { tick(); weather(); news(); poll(); }
