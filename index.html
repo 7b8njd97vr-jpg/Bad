@@ -92,8 +92,6 @@ input,textarea,select{width:100%;background:#1c1c1f;color:#fff;border:1px solid 
 .ib.on svg path:first-child{fill:#ffd54a}
 .ib.off svg{stroke:#8e8e96}
 #lampMsg{font-size:14px;color:#c9c9cf}
-#bright{display:flex;align-items:center;flex:1;min-width:130px;margin-top:4px}
-#bright svg{width:24px;height:24px;flex:none;fill:none;stroke:#c9c9cf;stroke-width:1.8;stroke-linecap:round;margin-right:8px}
 #light{-webkit-appearance:none;width:100%;height:36px;background:transparent;border:0;padding:0;margin:0}
 #light::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
 #light::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:15px;background:#fff;margin-top:-11px}
@@ -165,8 +163,12 @@ html.standalone #app,html.standalone.locked #app{padding-top:24px}
 #choose,#choose.open{padding:0;background:rgba(0,0,0,.72);cursor:pointer}
 #sheet{position:absolute;top:6%;bottom:6%;left:5%;right:5%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;background:#181818;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:default}
 #sheetHead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #2c2c2e;flex:none}
+#lightBox,#lightBox.open{padding:0;background:rgba(0,0,0,.45);cursor:pointer}
+#lightBox.open{display:flex;align-items:center;justify-content:center}
+#lightCard{width:86%;max-width:460px;background:#181818;border-radius:22px;padding:18px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:default}
+#lightHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:20px}
 #chooseTitle{font-size:20px;color:#fff;text-transform:none;letter-spacing:0}
-#close{background:#fff;color:#000;border:0;border-radius:22px;padding:12px 18px;font-size:16px;font-weight:600;font-family:inherit;flex:none}
+#close,#lightClose{background:#fff;color:#000;border:0;border-radius:22px;padding:12px 18px;font-size:16px;font-weight:600;font-family:inherit;flex:none}
 #sheetBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px}
 #chooseList{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-gap:14px}
 #chooseList p{grid-column:1 / -1}
@@ -218,6 +220,9 @@ body.night #sky{opacity:.55}
 #clock.brushing #ring b{line-height:84px;font-size:22px}
 #clock.brushing #arc{stroke:#6fd3ff}
 #clock.brushing #bTimer{background:#1f6f94}
+/* Begrüßung passend zur Tageszeit */
+#greet{display:inline-block;font-size:21px;font-weight:500;color:#ffd97a;margin-bottom:4px;white-space:nowrap}
+#bigGreet{font-size:5vw;font-weight:300;margin-bottom:1vh}
 /* Zitat des Tages */
 #quote{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,rgba(72,52,104,.85),rgba(28,28,52,.85))}
 #quoteText{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:21px;line-height:1.35;margin-top:8px}
@@ -316,7 +321,7 @@ html.locked #player #times{margin:0 0 4px}
 </style>
 </head>
 <body>
-<div id="dim"><div id="bigTime">--:--</div><div id="bigDate"></div><div id="bigWeather"><span id="bigIcon"></span><span id="bigTemp"></span><span id="bigText"></span></div></div>
+<div id="dim"><div id="bigGreet" class="greet"></div><div id="bigTime">--:--</div><div id="bigDate"></div><div id="bigWeather"><span id="bigIcon"></span><span id="bigTemp"></span><span id="bigText"></span></div></div>
 <div id="shade"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <radialGradient id="gGlow"><stop offset="45%" stop-color="#ffcf4a" stop-opacity=".55"/><stop offset="100%" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
@@ -326,14 +331,14 @@ html.locked #player #times{margin:0 0 4px}
   <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab4c8"/><stop offset="1" stop-color="#6b7488"/></linearGradient>
 </defs></svg>
 <div id="app">
-  <section class="card" id="clock"><div id="ring" aria-label="Zeit bis zum Abdunkeln"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="21"/><circle id="arc" cx="24" cy="24" r="21" transform="rotate(-90 24 24)"/></svg><b id="ringText">10:00</b></div><div id="time">--:--</div><div id="dateRow"><div id="date"></div><div id="zone"></div><span id="lampMsg"></span></div>
+  <section class="card" id="clock"><div id="ring" aria-label="Zeit bis zum Abdunkeln"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="21"/><circle id="arc" cx="24" cy="24" r="21" transform="rotate(-90 24 24)"/></svg><b id="ringText">10:00</b></div><div id="greet" class="greet"></div><div id="time">--:--</div><div id="dateRow"><div id="date"></div><div id="zone"></div><span id="lampMsg"></span></div>
     <div id="tools">
       <div id="lamp">
         <button class="ib on" id="lampOn" aria-label="Lampe an"><svg viewBox="0 0 24 24"><path d="M12 6a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.4V18h5v-.6c0-.5.3-1 .7-1.4A5.5 5.5 0 0 0 12 6z"/><path d="M9.8 19.5h4.4M10.5 22h3"/><path class="ray" d="M12 1v2.4M4.2 4.2l1.7 1.7M19.8 4.2l-1.7 1.7M2 11.5h2.4M19.6 11.5H22"/></svg></button>
         <button class="ib off" id="lampOff" aria-label="Lampe aus"><svg viewBox="0 0 24 24"><path d="M12 6a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.4V18h5v-.6c0-.5.3-1 .7-1.4A5.5 5.5 0 0 0 12 6z"/><path d="M9.8 19.5h4.4M10.5 22h3"/></svg></button>
       </div>
       <button class="ib" id="bTimer" aria-label="Zähneputzen, 2 Minuten"><svg viewBox="0 0 24 24"><path d="M3 15.5h18a1 1 0 0 1 0 4H9l-6-1.5z"/><path d="M13 15V9.5M15.7 15V9.5M18.4 15V9.5M21 15V9.5"/></svg></button>
-      <label id="bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><input type="range" id="light" min="20" max="100" value="100" aria-label="Helligkeit"></label>
+      <button class="ib" id="bLight" aria-label="Helligkeit einstellen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
     </div></section>
   <section class="card" id="weather">
     <div id="sky"></div>
@@ -365,6 +370,10 @@ html.locked #player #times{margin:0 0 4px}
 </div>
 
 
+<div class="panel" id="lightBox"><div id="lightCard">
+  <div id="lightHead"><span>Helligkeit <b id="lightVal"></b></span><button id="lightClose" data-close>✕ Schließen</button></div>
+  <input type="range" id="light" min="20" max="100" value="100" aria-label="Helligkeit">
+</div></div>
 <div class="panel" id="choose"><div id="sheet">
   <div id="sheetHead"><h2 id="chooseTitle"></h2><button id="close" data-close>✕ Schließen</button></div>
   <div id="sheetBody"><div id="chooseList"></div></div>
@@ -392,6 +401,31 @@ html.locked #player #times{margin:0 0 4px}
 <script>
 'use strict';
 // Ort für das Wetter (Düsseldorf)
+var NAME = 'Maurice';
+// Begrüßungen je Tageszeit, jeden Tag eine andere
+var HELLO = {
+  morning: ['Guten Morgen, Maurice', 'Moin Maurice, auf geht’s!', 'Aufstehen, Champion!', 'Na Maurice, ausgeschlafen?', 'Kaffee schon fertig, Maurice?', 'Neuer Tag, neues Glück!', 'Heute wird gut, Maurice!', 'Der Spiegel sagt: Top!'],
+  day: ['Mahlzeit, Maurice!', 'Na Maurice, läuft’s?', 'Halbzeit, Maurice!', 'Schön, dich zu sehen!', 'Weiter so, Maurice!', 'Kurz durchatmen, Maurice', 'Hallo, Lieblingsmensch!'],
+  evening: ['Schönen Abend, Maurice', 'Feierabend, Maurice?', 'Füße hoch, Maurice!', 'Na, guten Tag gehabt?', 'Zeit zum Runterkommen', 'Stark gemacht heute!', 'Willkommen zurück, Maurice'],
+  night: ['Gute Nacht, Maurice', 'Ab ins Bett, Maurice!', 'Noch wach, Maurice?', 'Schlaf gut, Maurice', 'Die Eulen grüßen dich', 'Zähne putzen, dann Heia!', 'Träum was Schönes!']
+};
+function greeting(d) {
+  var h = d.getHours(), m = d.getMonth() + 1, t = d.getDate(), w = d.getDay();
+  var part = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 22 ? 'evening' : 'night';
+  // Besondere Tage gehen vor
+  if (m === 12 && t >= 24 && t <= 26 && part !== 'night') return 'Frohe Weihnachten, ' + NAME + '!';
+  if ((m === 12 && t === 31) || (m === 1 && t === 1)) return m === 1 ? 'Frohes neues Jahr, ' + NAME + '!' : 'Guten Rutsch, ' + NAME + '!';
+  if (part === 'morning' && w === 5) return 'Endlich Freitag, ' + NAME + '!';
+  if (part === 'morning' && w === 1) return 'Neue Woche, neue Chancen!';
+  var day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+  return HELLO[part][day % HELLO[part].length];
+}
+// Lange Grüße etwas kleiner, damit sie nie in den Ring laufen
+function fitGreet() {
+  var g = $('greet'), max = $('clock').clientWidth - $('ring').offsetWidth - 40, size = 21;
+  g.style.fontSize = size + 'px';
+  while (g.offsetWidth > max && size > 14) g.style.fontSize = --size + 'px';
+}
 var LAT = 51.2277, LON = 6.7735;
 var NIGHT_FROM = 22, NIGHT_TO = 6;
 
@@ -408,6 +442,8 @@ function tick() {
   $('date').textContent = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   $('bigDate').textContent = $('date').textContent;
   var h = d.getHours();
+  $('greet').textContent = $('bigGreet').textContent = greeting(d);
+  fitGreet();
   var cls = h >= NIGHT_FROM || h < NIGHT_TO ? 'night' : h < 11 ? 'morning' : h < 17 ? 'day' : 'evening';
   if (document.body.className !== cls) document.body.className = cls;
 }
@@ -879,7 +915,10 @@ $('bLamp').onclick = function () {
 lampReady();
 
 /* ---------- Helligkeit (dunkelt nur den Seiteninhalt ab) ---------- */
-function setLight(v) { $('shade').style.opacity = (100 - v) / 100; }
+function setLight(v) { $('shade').style.opacity = (100 - v) / 100; $('lightVal').textContent = v + ' %'; }
+$('bLight').onclick = function () { $('lightBox').classList.add('open'); };
+// Tippen neben den Kasten schließt ihn
+$('lightBox').onclick = function (e) { if (e.target === this) this.classList.remove('open'); };
 $('light').value = get('light') || 100;
 setLight($('light').value);
 $('light').oninput = function () { setLight(this.value); set('light', this.value); };
@@ -1069,10 +1108,12 @@ function dimAfter() { var h = new Date().getHours(); return dimSeconds(h >= NIGH
 // Beim Abdunkeln sofort die aktuelle Minute zeigen
 function checkDim() {
   if (!$('dim').classList.contains('on')) tick();
+  fitGreet();
   // Während des Zahnputztimers bleibt das Display hell, der Ring gehört dann dem Timer
   if (timerId !== null) { lastTouch = Date.now(); $('dim').classList.remove('on'); return; }
   var total = dimAfter(), rest = Math.max(0, total - (Date.now() - lastTouch)), sec = Math.ceil(rest / 1000);
   $('dim').classList.toggle('on', rest === 0);
+  if (rest === 0) $('lightBox').classList.remove('open');
   $('ringText').textContent = Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + sec % 60;
   $('arc').style.strokeDashoffset = 131.95 * (1 - rest / total);
 }
